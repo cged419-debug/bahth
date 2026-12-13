@@ -1,0 +1,103 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "setup": {
+      ".read": true,
+      ".write": "auth != null && !data.exists()"
+    },
+    "users": {
+      ".read": "auth != null && root.child('users/'+auth.uid+'/active').val() === true",
+      "$uid": {
+        ".write": "auth != null && ((!root.child('setup').exists() && auth.uid === $uid) || root.child('users/'+auth.uid+'/role').val() === 'sup' || (auth.uid === $uid && data.exists()))",
+        "role": {
+          ".validate": "newData.val() === 'stu' || (newData.val() === 'sup' && (root.child('users/'+auth.uid+'/role').val() === 'sup' || !root.child('setup').exists()))"
+        },
+        "active": {
+          ".validate": "newData.isBoolean() && (!data.exists() || newData.val() === data.val() || root.child('users/'+auth.uid+'/role').val() === 'sup')"
+        },
+        "muted": {
+          ".validate": "newData.isBoolean() && (root.child('users/'+auth.uid+'/role').val() === 'sup' || (data.exists() ? newData.val() === data.val() : newData.val() === false))"
+        }
+      }
+    },
+    "settings": {
+      ".read": "auth != null && root.child('users/'+auth.uid+'/active').val() === true",
+      ".write": "auth != null && root.child('users/'+auth.uid+'/role').val() === 'sup'"
+    },
+    "tasks": {
+      ".read": "auth != null && root.child('users/'+auth.uid+'/active').val() === true && (root.child('settings/appOpen').val() !== false || root.child('users/'+auth.uid+'/role').val() === 'sup')",
+      "$id": {
+        ".write": "auth != null && root.child('users/'+auth.uid+'/active').val() === true && (root.child('settings/appOpen').val() !== false || root.child('users/'+auth.uid+'/role').val() === 'sup') && (root.child('users/'+auth.uid+'/role').val() === 'sup' || (data.exists() && newData.exists() && data.child('assignees/'+auth.uid).exists() && data.child('locked').val() !== true && root.child('settings/frozen').val() !== true))"
+      }
+    },
+    "comments": {
+      ".read": "auth != null && root.child('users/'+auth.uid+'/active').val() === true && (root.child('settings/appOpen').val() !== false || root.child('users/'+auth.uid+'/role').val() === 'sup')",
+      "$tid": {
+        ".write": "auth != null && root.child('users/'+auth.uid+'/active').val() === true && (root.child('settings/appOpen').val() !== false || root.child('users/'+auth.uid+'/role').val() === 'sup') && root.child('users/'+auth.uid+'/role').val() === 'sup'",
+        "$cid": {
+          ".write": "auth != null && root.child('users/'+auth.uid+'/active').val() === true && (root.child('settings/appOpen').val() !== false || root.child('users/'+auth.uid+'/role').val() === 'sup') && (!data.exists() ? (newData.child('uid').val() === auth.uid && root.child('users/'+auth.uid+'/muted').val() !== true && (root.child('settings/commentsOpen').val() !== false || root.child('users/'+auth.uid+'/role').val() === 'sup')) : (data.child('uid').val() === auth.uid || root.child('users/'+auth.uid+'/role').val() === 'sup'))"
+        }
+      }
+    },
+    "chat": {
+      ".read": "auth != null && root.child('users/'+auth.uid+'/active').val() === true && (root.child('settings/appOpen').val() !== false || root.child('users/'+auth.uid+'/role').val() === 'sup')",
+      ".indexOn": [
+        "t"
+      ],
+      ".write": "auth != null && root.child('users/'+auth.uid+'/role').val() === 'sup'",
+      "$id": {
+        ".write": "auth != null && root.child('users/'+auth.uid+'/active').val() === true && (root.child('settings/appOpen').val() !== false || root.child('users/'+auth.uid+'/role').val() === 'sup') && (!data.exists() ? (newData.child('uid').val() === auth.uid && root.child('users/'+auth.uid+'/muted').val() !== true && (root.child('settings/chatOpen').val() !== false || root.child('users/'+auth.uid+'/role').val() === 'sup')) : (data.child('uid').val() === auth.uid || root.child('users/'+auth.uid+'/role').val() === 'sup'))"
+      }
+    },
+    "notices": {
+      ".read": "auth != null && root.child('users/'+auth.uid+'/active').val() === true && (root.child('settings/appOpen').val() !== false || root.child('users/'+auth.uid+'/role').val() === 'sup')",
+      ".write": "auth != null && root.child('users/'+auth.uid+'/role').val() === 'sup'"
+    },
+    "meetings": {
+      ".read": "auth != null && root.child('users/'+auth.uid+'/active').val() === true && (root.child('settings/appOpen').val() !== false || root.child('users/'+auth.uid+'/role').val() === 'sup')",
+      ".write": "auth != null && root.child('users/'+auth.uid+'/role').val() === 'sup'"
+    },
+    "links": {
+      ".read": "auth != null && root.child('users/'+auth.uid+'/active').val() === true && (root.child('settings/appOpen').val() !== false || root.child('users/'+auth.uid+'/role').val() === 'sup')",
+      "$id": {
+        ".write": "auth != null && root.child('users/'+auth.uid+'/active').val() === true && (root.child('settings/appOpen').val() !== false || root.child('users/'+auth.uid+'/role').val() === 'sup') && (!data.exists() ? (newData.child('uid').val() === auth.uid && root.child('users/'+auth.uid+'/muted').val() !== true && (root.child('settings/linksOpen').val() !== false || root.child('users/'+auth.uid+'/role').val() === 'sup')) : (data.child('uid').val() === auth.uid || root.child('users/'+auth.uid+'/role').val() === 'sup'))"
+      }
+    },
+    "activity": {
+      ".read": "auth != null && root.child('users/'+auth.uid+'/active').val() === true && (root.child('settings/appOpen').val() !== false || root.child('users/'+auth.uid+'/role').val() === 'sup')",
+      ".write": "auth != null && root.child('users/'+auth.uid+'/role').val() === 'sup'",
+      "$id": {
+        ".write": "auth != null && root.child('users/'+auth.uid+'/active').val() === true && (root.child('settings/appOpen').val() !== false || root.child('users/'+auth.uid+'/role').val() === 'sup') && !data.exists() && newData.child('uid').val() === auth.uid"
+      }
+    },
+    "notifs": {
+      "$uid": {
+        ".read": "auth != null && root.child('users/'+auth.uid+'/active').val() === true && (root.child('settings/appOpen').val() !== false || root.child('users/'+auth.uid+'/role').val() === 'sup') && auth.uid === $uid",
+        ".write": "auth != null && root.child('users/'+auth.uid+'/active').val() === true && (root.child('settings/appOpen').val() !== false || root.child('users/'+auth.uid+'/role').val() === 'sup') && auth.uid === $uid",
+        "$nid": {
+          ".write": "auth != null && root.child('users/'+auth.uid+'/active').val() === true && (root.child('settings/appOpen').val() !== false || root.child('users/'+auth.uid+'/role').val() === 'sup') && (!data.exists() ? newData.child('from').val() === auth.uid : (auth.uid === $uid || root.child('users/'+auth.uid+'/role').val() === 'sup'))"
+        }
+      }
+    },
+    "photos": {
+      ".read": "auth != null && root.child('users/'+auth.uid+'/active').val() === true && (root.child('settings/appOpen').val() !== false || root.child('users/'+auth.uid+'/role').val() === 'sup')",
+      "$uid": {
+        ".write": "auth != null && root.child('users/'+auth.uid+'/active').val() === true && (root.child('settings/appOpen').val() !== false || root.child('users/'+auth.uid+'/role').val() === 'sup') && (auth.uid === $uid || root.child('users/'+auth.uid+'/role').val() === 'sup')",
+        ".validate": "newData.isString() && newData.val().length < 60000"
+      }
+    },
+    "notes": {
+      "$uid": {
+        ".read": "auth != null && root.child('users/'+auth.uid+'/active').val() === true && (root.child('settings/appOpen').val() !== false || root.child('users/'+auth.uid+'/role').val() === 'sup') && auth.uid === $uid",
+        ".write": "auth != null && root.child('users/'+auth.uid+'/active').val() === true && (root.child('settings/appOpen').val() !== false || root.child('users/'+auth.uid+'/role').val() === 'sup') && auth.uid === $uid"
+      }
+    },
+    "presence": {
+      ".read": "auth != null && root.child('users/'+auth.uid+'/active').val() === true && (root.child('settings/appOpen').val() !== false || root.child('users/'+auth.uid+'/role').val() === 'sup')",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    }
+  }
+}

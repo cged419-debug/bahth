@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#d7e9f8">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>بحث تخرج</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef5fb; --surface:#ffffff; --ink:#16324b; --muted:#5f7a93; --line:#d8e6f3;
+  --pri:#2b78bb; --pri-d:#1f5f99; --pri-soft:#e1effa; --gold:#e3a93a; --gold-soft:#fff3d4;
+  --red:#c4493b; --red-soft:#fbe5e2; --ok:#2a9d73; --ok-soft:#dff3ea; --warn:#d99a1b;
+  --bar:#d7e9f8; --bar-ink:#16324b; --on-pri:#ffffff;
+  --shadow:0 2px 10px rgba(43,120,187,.09); --top:60px; --nav:calc(64px + env(safe-area-inset-bottom,0px));
+}
+[data-theme="dark"]{
+  --bg:#0e1b29; --surface:#152638; --ink:#e6f0fa; --muted:#8fa8c0; --line:#243a50;
+  --pri:#5eaaf0; --pri-d:#2b78bb; --pri-soft:#1a3350; --gold:#e6b655; --gold-soft:#3a3118;
+  --red:#ef7b6e; --red-soft:#3d2320; --ok:#43c597; --ok-soft:#173a30;
+  --bar:#152638; --bar-ink:#e6f0fa; --on-pri:#07203a; --shadow:0 2px 10px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cairo","Segoe UI",Tahoma,Arial,sans-serif;font-size:15.5px;line-height:1.65}
+body.nosc{overflow:hidden}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:16px;color:var(--ink)}
+svg{display:block}
+a{color:var(--pri)}
+
+/* ---------- الشاشات العامة ---------- */
+.hero{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--surface);padding:24px}
+.hero-top{text-align:center;margin-bottom:18px}
+.brand{display:block;width:230px;max-width:70vw;height:auto;margin:0 auto 6px}
+[data-theme="dark"] .brand{background:#fff;border-radius:14px;padding:6px 12px}
+.brand-t{font-size:46px;font-weight:800;color:var(--pri);margin-bottom:6px}
+.hero h1{margin:0;font-size:22px;font-weight:700;color:var(--ink)}
+.hero p{margin:4px 0 0;color:var(--muted);font-size:14.5px}
+.auth-card{width:100%;max-width:400px}
+.auth-card h2{margin:0 0 4px;font-size:19px}
+.auth-card .sub{color:var(--muted);margin:0 0 10px;font-size:14px}
+.loading{color:var(--muted);font-size:16px;margin-top:14px}
+.fld{margin-top:12px}
+.fld label{display:block;font-size:13.5px;font-weight:600;color:var(--muted);margin-bottom:5px}
+.inp{position:relative}
+.inp input,.inp select,.inp textarea,.fld>input,.fld>select,.fld>textarea{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);outline:none;transition:border-color .15s,box-shadow .15s}
+.inp input:focus,.inp select:focus,.inp textarea:focus,.fld>input:focus,.fld>select:focus,.fld>textarea:focus{border-color:var(--pri);box-shadow:0 0 0 3px rgba(43,120,187,.22)}
+.inp .eye{position:absolute;left:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--muted);padding:6px}
+.inp input[type=password],.inp input.pw{padding-left:44px}
+textarea{resize:vertical;min-height:80px}
+.err{color:var(--red);font-size:13.5px;min-height:20px;margin-top:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:12px 18px;font-weight:700;font-size:15.5px;background:var(--pri);color:var(--on-pri);transition:transform .08s,opacity .15s}
+.btn:active{transform:scale(.97)}
+.btn.block{width:100%;margin-top:16px;padding:14px}
+.btn.gold{background:var(--gold);color:#2b2208}
+.btn.ghost{background:transparent;color:var(--pri);border:1.5px solid var(--pri)}
+.btn.soft{background:var(--pri-soft);color:var(--pri)}
+.btn.danger{background:var(--red-soft);color:var(--red)}
+.btn.sm{padding:7px 12px;font-size:13.5px;border-radius:10px}
+.btn[disabled]{opacity:.55;pointer-events:none}
+.link{background:none;border:0;color:var(--pri);font-weight:700;padding:8px;margin-top:6px;width:100%}
+.note{background:var(--gold-soft);color:#6b5314;border-radius:12px;padding:10px 12px;font-size:13.5px;margin-top:12px}
+[data-theme="dark"] .note{color:#e6cf8a}
+
+/* ---------- الهيكل ---------- */
+.shell{min-height:100dvh}
+.top{position:sticky;top:0;z-index:20;height:calc(var(--top) + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 14px 0;
+  display:flex;align-items:center;gap:10px;background:var(--bar);color:var(--bar-ink);border-bottom:3px solid var(--pri)}
+.top .tt{flex:1;line-height:1.2}
+.top .tt b{font-size:18px;display:block}
+.top .tt span{font-size:12px;opacity:.8}
+.top button{background:rgba(43,120,187,.14);border:0;color:var(--bar-ink);border-radius:10px;width:38px;height:38px;display:grid;place-items:center}
+main{padding:14px 14px calc(var(--nav) + 24px);max-width:760px;margin:auto}
+main.chatmode{padding:0}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:20;height:var(--nav);padding-bottom:env(safe-area-inset-bottom,0px);
+  background:var(--surface);border-top:1px solid var(--line);display:flex}
+nav button{flex:1;background:none;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11.5px;font-weight:600;position:relative}
+nav button.on{color:var(--pri)}
+nav button.on:before{content:"";position:absolute;top:0;width:34px;height:3px;border-radius:0 0 4px 4px;background:var(--pri)}
+.badge{position:absolute;top:6px;margin-inline-start:18px;background:var(--red);color:#fff;border-radius:10px;font-size:10.5px;min-width:17px;height:17px;display:grid;place-items:center;padding:0 4px}
+.fab{position:fixed;bottom:calc(var(--nav) + 14px);inset-inline-start:16px;z-index:15;width:56px;height:56px;border-radius:50%;border:0;background:var(--gold);color:#2b2208;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+
+/* ---------- بطاقات ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 8px;font-size:16.5px}
+.sec-h{display:flex;justify-content:space-between;align-items:center;margin:18px 2px 8px;font-weight:800;font-size:16.5px}
+.sec-h small{color:var(--muted);font-weight:600;font-size:13px}
+.muted{color:var(--muted);font-size:13.5px}
+.row{display:flex;align-items:center;gap:10px}
+.wrap{flex-wrap:wrap}
+.spread{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.grow{flex:1;min-width:0}
+.hello{margin:4px 2px 14px}
+.hello h2{margin:0;font-size:22px}
+.hello p{margin:0;color:var(--muted)}
+.ringbox{display:flex;align-items:center;gap:16px}
+.ring{position:relative;width:118px;height:118px;flex:none}
+.ring svg{transform:rotate(90deg) scaleX(-1)}
+.ring .n{position:absolute;inset:0;display:grid;place-items:center;font-size:27px;font-weight:800}
+.ring circle.v{transition:stroke-dashoffset 1.1s cubic-bezier(.2,.8,.2,1)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex:1}
+.kpi{background:var(--bg);border-radius:12px;padding:8px 4px;text-align:center}
+.kpi b{display:block;font-size:21px;line-height:1.2}
+.kpi span{font-size:12px;color:var(--muted)}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:6px;transition:width .5s}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:2px 9px;border-radius:20px;background:var(--bg);color:var(--muted);white-space:nowrap}
+.chip.hi{background:var(--red-soft);color:var(--red)}
+.chip.md{background:var(--gold-soft);color:#8a6a14}
+[data-theme="dark"] .chip.md{color:#e6cf8a}
+.chip.lo{background:var(--pri-soft);color:var(--pri)}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.doing{background:#e4ecf8;color:#2a5aa0}
+[data-theme="dark"] .chip.doing{background:#1b2a42;color:#8db4ec}
+.chip.late{background:var(--red-soft);color:var(--red)}
+.av{border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;flex:none;position:relative}
+.av .dot{position:absolute;bottom:-1px;inset-inline-end:-1px;width:11px;height:11px;border-radius:50%;background:var(--ok);border:2px solid var(--surface)}
+.stack{display:flex}
+.stack .av{border:2px solid var(--surface);margin-inline-start:-8px}
+.stack .av:first-child{margin-inline-start:0}
+.tcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:13px 14px;margin-bottom:10px;box-shadow:var(--shadow);border-inline-start:5px solid var(--gold);cursor:pointer}
+.tcard.done{border-inline-start-color:var(--ok)}
+.tcard.late{border-inline-start-color:var(--red)}
+.tcard.doing{border-inline-start-color:#3b7ddd}
+.tcard h3{margin:6px 0 8px;font-size:16.5px;line-height:1.4}
+.tcard.done h3{color:var(--muted);text-decoration:line-through}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.fchip{flex:none;border:1.5px solid var(--line);background:var(--surface);color:var(--muted);border-radius:20px;padding:5px 14px;font-weight:700;font-size:13.5px}
+.fchip.on{background:var(--pri);border-color:var(--pri);color:var(--on-pri)}
+.search{position:relative;margin-bottom:10px}
+.search input{width:100%;padding:11px 40px 11px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);outline:none}
+.search input:focus{border-color:var(--pri);box-shadow:0 0 0 3px rgba(43,120,187,.22)}
+.search svg{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:30px 10px}
+.li{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);background:none;border-inline:0;border-top:0;width:100%;text-align:start;color:inherit;font-size:15.5px}
+.li:last-child{border-bottom:0}
+.li .ico{width:40px;height:40px;border-radius:12px;background:var(--pri-soft);color:var(--pri);display:grid;place-items:center;flex:none}
+.notice{border-inline-start:5px solid var(--gold);background:var(--gold-soft)}
+[data-theme="dark"] .notice h3,[data-theme="dark"] .notice p{color:#f1e3b4}
+.rank{width:26px;height:26px;border-radius:50%;background:var(--gold);color:#2b2208;font-weight:800;display:grid;place-items:center;font-size:13px;flex:none}
+.acts .arow{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.acts .arow:last-child{border:0}
+
+/* ---------- الدردشة ---------- */
+.chat{display:flex;flex-direction:column;height:calc(100dvh - var(--top) - var(--nav) - env(safe-area-inset-top,0px))}
+.msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.msg{max-width:80%;padding:8px 12px;border-radius:16px;background:var(--surface);border:1px solid var(--line);align-self:flex-end;border-end-end-radius:4px}
+.msg.me{align-self:flex-start;background:var(--pri);color:var(--on-pri);border-color:var(--pri);border-end-end-radius:16px;border-end-start-radius:4px}
+.msg .who{font-size:12px;font-weight:800;color:var(--pri)}
+.msg .tx{white-space:pre-wrap;word-break:break-word}
+.msg .tm{font-size:10.5px;opacity:.65;text-align:end;margin-top:1px}
+.composer{display:flex;gap:8px;padding:10px 12px;background:var(--surface);border-top:1px solid var(--line);align-items:flex-end}
+.composer textarea{flex:1;min-height:44px;max-height:110px;border:1.5px solid var(--line);border-radius:22px;padding:10px 16px;background:var(--bg);outline:none;resize:none}
+.composer textarea:focus{border-color:var(--pri)}
+.send{width:46px;height:46px;border-radius:50%;border:0;background:var(--pri);color:var(--on-pri);display:grid;place-items:center;flex:none}
+
+/* ---------- النوافذ ---------- */
+#modal{position:fixed;inset:0;background:rgba(5,15,11,.55);z-index:50;display:none;align-items:flex-end;justify-content:center}
+#modal.open{display:flex}
+.sheet{background:var(--surface);width:100%;max-width:640px;max-height:92dvh;overflow-y:auto;border-radius:24px 24px 0 0;padding:8px 18px calc(24px + env(safe-area-inset-bottom,0px));
+  animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.grab{width:42px;height:5px;border-radius:4px;background:var(--line);margin:6px auto 12px}
+.sheet h2{margin:0 0 6px;font-size:20px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.pick button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:20px;padding:5px 12px;font-weight:600;font-size:13.5px;display:flex;align-items:center;gap:6px}
+.pick button.on{background:var(--pri);border-color:var(--pri);color:var(--on-pri)}
+.sub-row{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);width:100%;background:none;border-inline:0;border-top:0;text-align:start;color:inherit;font-size:15px}
+.box{width:24px;height:24px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;flex:none;color:#fff}
+.box.on{background:var(--ok);border-color:var(--ok)}
+.cm{padding:8px 0;border-bottom:1px solid var(--line)}
+.cm b{font-size:13.5px;color:var(--pri)}
+.cm .tm{font-size:11px;color:var(--muted)}
+.statusbar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.statusbar button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 4px;border-radius:12px;font-weight:700;font-size:13.5px}
+.statusbar button.on{background:var(--pri);border-color:var(--pri);color:var(--on-pri)}
+.statusbar button.on.s-done{background:var(--ok);border-color:var(--ok)}
+.statusbar button[disabled]{opacity:.5}
+#toast{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:12px;right:12px;z-index:90;display:flex;flex-direction:column;gap:8px;pointer-events:none;align-items:center}
+.tst{background:var(--pri);color:var(--on-pri);border:1.5px solid var(--surface);padding:10px 16px;border-radius:14px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.3);animation:up .2s ease-out;max-width:520px}
+.splash{min-height:100dvh;display:grid;place-items:center;background:linear-gradient(170deg,#e6f2fc,#b5d8f3);color:#16324b;text-align:center}
+.spin{width:30px;height:30px;border:3px solid rgba(43,120,187,.25);border-top-color:var(--pri);border-radius:50%;animation:sp 1s linear infinite;margin:14px auto 0}
+@keyframes sp{to{transform:rotate(360deg)}}
+.guide{padding:22px;max-width:640px;margin:auto}
+.guide pre{background:#0d1b17;color:#d8efe6;border-radius:12px;padding:12px;direction:ltr;text-align:left;overflow:auto;font-size:12.5px}
+.top button{position:relative}
+.bb{position:absolute;top:-5px;inset-inline-end:-5px;background:var(--red);color:#fff;border-radius:10px;font-size:10.5px;min-width:18px;height:18px;display:none;place-items:center;padding:0 4px;font-weight:700}
+.mention{background:var(--gold-soft);color:#7a5c10;border-radius:6px;padding:0 4px;font-weight:700}
+.msg.me .mention{background:rgba(255,255,255,.22);color:#fff}
+[data-theme="dark"] .mention{color:#e6cf8a}
+.notif{display:flex;gap:10px;align-items:center;padding:12px 8px;border-bottom:1px solid var(--line);border-radius:10px;cursor:pointer}
+.notif.unread{background:var(--pri-soft)}
+.xbtn{background:none;border:0;color:var(--muted);padding:6px;border-radius:8px;flex:none}
+.msg .x{background:none;border:0;color:inherit;opacity:.55;padding:0 0 0 6px;vertical-align:middle}
+.cm .x{float:left;background:none;border:0;color:var(--muted)}
+.atbtn{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--pri);display:grid;place-items:center;flex:none;font-weight:800;font-size:19px}
+.mini-row{display:flex;align-items:center;gap:10px;padding:9px 0;border:0;border-bottom:1px solid var(--line);width:100%;background:none;color:inherit;text-align:start}
+.mini-row:last-child{border-bottom:0}
+.tline{display:block;width:100%;text-align:start;background:var(--bg);border:0;border-inline-start:4px solid var(--pri);border-radius:10px;padding:8px 10px;margin-top:8px;color:inherit}
+.chatbar{padding:8px 14px;background:var(--surface);border-bottom:1px solid var(--line);font-size:13.5px}
+.av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.updbar{position:sticky;top:calc(var(--top) + env(safe-area-inset-top,0px));z-index:19;display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--gold-soft);color:#6b5314;padding:8px 14px;font-weight:700;font-size:14px}
+[data-theme="dark"] .updbar{color:#e6cf8a}
+.note-row{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal" onclick="closeModal()"></div>
+<div id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+/* =====================================================================
+   الإعدادات: عدّل هذا القسم فقط
+   ===================================================================== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCQwHc9EA_N7vbO_HPFuPA4yYBcRbkd_xc",
+  authDomain: "project-12ffe.firebaseapp.com",
+  databaseURL: "https://project-12ffe-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "project-12ffe",
+  storageBucket: "project-12ffe.firebasestorage.app",
+  messagingSenderId: "437068227673",
+  appId: "1:437068227673:web:f916cd585e16eaa1967d48"
+};
+// مفتاح إنشاء حساب المشرف أول مرة فقط (غيّره قبل النشر)
+const SETUP_KEY = "kafeel-2026";
+// اسم الجامعة والمشروع
+const UNI_NAME = "جامعة الكفيل";
+const APP_NAME = "بحث تخرج";
+/* ===================================================================== */
+
+const DOMAIN = "@bahth-takharuj.app";
+const COLORS = ['#2b78bb','#e08a3c','#7a5fc0','#d0586a','#2a9d8f','#5b8a3c','#b4558f','#4a5fb0','#8a6a3b'];
+const CHAPTERS = ['المقدمة','مراجعة الأدبيات','المنهجية','جمع البيانات','التحليل والنتائج','المناقشة','الخاتمة والتوصيات','المراجع','العرض التقديمي','أخرى'];
+const PRIO = {hi:'عالية', md:'متوسطة', lo:'منخفضة'};
+const STAT = {todo:'لم تبدأ', doing:'جاري العمل', done:'تم'};
+
+const ICON = {
+  home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
+  tasks:'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9"/>',
+  chat:'<path d="M21 15a2 2 0 01-2 2H8l-5 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>',
+  team:'<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/>',
+  more:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  send:'<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/>',
+  trash:'<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/>',
+  edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>',
+  eye:'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>',
+  moon:'<path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  logout:'<path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>',
+  cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  link:'<path d="M10 13a5 5 0 007.5.5l3-3a5 5 0 00-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 00-7.5-.5l-3 3a5 5 0 007 7l1.7-1.7"/>',
+  bell:'<path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/>',
+  user:'<path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  file:'<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/>',
+  x:'<path d="M18 6L6 18M6 6l12 12"/>',
+  check:'<path d="M20 6L9 17l-5-5"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+  back:'<path d="M9 18l6-6-6-6"/>'
+};
+const ic = (n, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg>`;
+
+/* ---------------- أدوات ---------------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const dstr = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const todayStr = () => dstr(new Date());
+const fmtDate = s => s ? new Date(s + 'T00:00:00').toLocaleDateString('ar-IQ', {day:'numeric', month:'long'}) : '';
+const fmtTime = t => new Date(t).toLocaleTimeString('ar-IQ', {hour:'2-digit', minute:'2-digit'});
+const fmtDT = t => new Date(t).toLocaleString('ar-IQ', {weekday:'long', day:'numeric', month:'long', hour:'2-digit', minute:'2-digit'});
+function ago(t){
+  const m = Math.floor((Date.now() - t) / 60000);
+  if(m < 1) return 'الآن';
+  if(m < 60) return `قبل ${m} دقيقة`;
+  const h = Math.floor(m / 60);
+  if(h < 24) return `قبل ${h} ساعة`;
+  return `قبل ${Math.floor(h / 24)} يوم`;
+}
+function daysLeft(due){
+  return Math.round((new Date(due + 'T00:00:00') - new Date(todayStr() + 'T00:00:00')) / 864e5);
+}
+function toast(msg){
+  const w = $('#toast'), el = document.createElement('div');
+  el.className = 'tst'; el.textContent = msg; w.appendChild(el);
+  setTimeout(() => el.remove(), 4200);
+}
+
+/* ---------------- الحالة ---------------- */
+const S = {
+  view:'splash', user:null, profile:null, setupDone:true, busy:false,
+  users:{}, tasks:{}, comments:{}, chat:{}, notices:{}, meetings:{}, links:{}, activity:{}, presence:{}, notifs:{}, seenN:{}, settings:{}, photos:{}, notes:{}, baseSet:false, baseUpd:null,
+  tab:'home', sub:null, filter:'all', q:'', modal:null,
+  chatSeen:+(localStorage.getItem('bt_chatseen') || 0), boot:Date.now(), seenAct:{}
+};
+let auth, db, detach = [];
+const configured = FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && !/PASTE/.test(FIREBASE_CONFIG.apiKey);
+const isSup = () => S.profile && S.profile.role === 'sup';
+const me = () => S.user.uid;
+const uname = id => (S.users[id] && S.users[id].name) || 'عضو محذوف';
+const colorOf = id => COLORS[((S.users[id] && S.users[id].color) || 0) % COLORS.length];
+const W = p => p.catch(e => { console.error(e); toast('تعذّر الحفظ: تحقق من الإنترنت أو الصلاحيات'); });
+
+function applyTheme(t){ document.documentElement.setAttribute('data-theme', t); localStorage.setItem('bt_theme', t); }
+applyTheme(localStorage.getItem('bt_theme') || 'light');
+function toggleTheme(){ applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); render(); }
+
+function authMsg(e){
+  const m = {
+    'auth/invalid-credential':'الكود أو كلمة المرور غير صحيحة',
+    'auth/wrong-password':'كلمة المرور غير صحيحة',
+    'auth/user-not-found':'هذا الكود غير موجود',
+    'auth/invalid-email':'الكود غير صالح',
+    'auth/too-many-requests':'محاولات كثيرة، انتظر قليلاً ثم أعد المحاولة',
+    'auth/network-request-failed':'تحقق من اتصال الإنترنت',
+    'auth/email-already-in-use':'هذا الكود مستخدم مسبقاً',
+    'auth/weak-password':'كلمة المرور ضعيفة (6 أحرف على الأقل)',
+    'auth/operation-not-allowed':'فعّل Email/Password من Firebase ← Authentication',
+    'auth/requires-recent-login':'سجّل الدخول من جديد ثم أعد المحاولة'
+  };
+  return m[e && e.code] || ('حدث خطأ: ' + ((e && e.message) || e));
+}
+
+/* ---------------- الإقلاع والمصادقة ---------------- */
+async function boot(){
+  render();
+  if(!configured){ S.view = 'guide'; render(); return; }
+  try{
+    firebase.initializeApp(FIREBASE_CONFIG);
+    auth = firebase.auth(); db = firebase.database();
+  }catch(e){ console.error(e); S.view = 'guide'; render(); return; }
+  try{ S.setupDone = (await db.ref('setup').get()).exists(); }catch(e){ S.setupDone = true; }
+  auth.onAuthStateChanged(onAuth);
+}
+
+async function onAuth(user){
+  if(S.busy) return;
+  detachAll();
+  if(!user){ S.user = null; S.profile = null; S.view = 'login'; render(); return; }
+  try{
+    const snap = await db.ref('users/' + user.uid).get();
+    if(!snap.exists()) throw new Error('no profile');
+    const p = snap.val();
+    if(p.active === false) throw new Error('inactive');
+    S.user = user; S.profile = p; S.view = 'app'; S.tab = 'home'; S.sub = null;
+    S.boot = Date.now(); S.seenAct = {}; S.seenN = {}; S.notifs = {}; S.baseSet = false; S.photos = {}; S.notes = {};
+    attach(); presence(); render();
+  }catch(e){
+    await auth.signOut().catch(() => {});
+    S.view = 'login'; render();
+    const el = $('#lerr'); if(el) el.textContent = 'الحساب غير مفعّل أو لا تملك صلاحية الدخول';
+  }
+}
+
+function listen(path, cb, q){
+  let r = db.ref(path); if(q) r = q(r);
+  const h = r.on('value', s => cb(s.val() || {}), err => console.error(path, err));
+  detach.push(() => r.off('value', h));
+}
+function detachAll(){ detach.forEach(f => { try{ f(); }catch(_){} }); detach = []; }
+
+function attach(){
+  listen('users', v => {
+    S.users = v;
+    if(S.user && v[me()]){ S.profile = v[me()]; if(v[me()].active === false){ auth.signOut(); return; } }
+    refresh();
+  });
+  listen('tasks', v => { S.tasks = v; refresh(); });
+  listen('comments', v => { S.comments = v; refreshComments(); });
+  listen('chat', v => { S.chat = v; refreshChat(); }, r => r.limitToLast(200));
+  listen('notices', v => { S.notices = v; refresh(); });
+  listen('meetings', v => { S.meetings = v; refresh(); });
+  listen('links', v => { S.links = v; refresh(); });
+  listen('presence', v => { S.presence = v; refresh(); });
+  listen('photos', v => { S.photos = v; refresh(); });
+  listen('notes/' + me(), v => { S.notes = v; refresh(); });
+  listen('settings', v => {
+    const was = S.settings.appOpen === false;
+    S.settings = v;
+    if(!S.baseSet){ S.baseUpd = v.updateId || null; S.baseSet = true; }
+    if(was && v.appOpen !== false && !isSup()){ detachAll(); attach(); return; }
+    if(S.view === 'app' && S.tab === 'chat') render(); else refresh();
+  });
+  listen('activity', v => { S.activity = v; refresh(); }, r => r.limitToLast(60));
+  listen('notifs/' + me(), v => {
+    S.notifs = v;
+    Object.entries(v).forEach(([k, n]) => {
+      if(S.seenN[k]) return;
+      S.seenN[k] = 1;
+      if(n.t > S.boot && !n.read){
+        toast(n.text);
+        if('Notification' in window && Notification.permission === 'granted' && document.hidden){
+          try{ new Notification(APP_NAME, {body:n.text}); }catch(_){}
+        }
+      }
+    });
+    refresh();
+  });
+}
+
+function presence(){
+  const pr = db.ref('presence/' + me());
+  db.ref('.info/connected').on('value', s => {
+    if(s.val() === true){
+      pr.onDisconnect().set({on:false, t:firebase.database.ServerValue.TIMESTAMP})
+        .then(() => pr.set({on:true, t:firebase.database.ServerValue.TIMESTAMP}));
+    }
+  });
+}
+
+/* ---------------- تسجيل الدخول والإعداد ---------------- */
+function setL(msg){ const e = $('#lerr'); if(e) e.textContent = msg || ''; }
+function lbusy(b, id = '#lbtn'){ const x = $(id); if(x){ x.disabled = b; } }
+
+async function doLogin(){
+  const code = $('#lc').value.trim().toLowerCase(), pw = $('#lp').value;
+  if(!code || !pw) return setL('اكتب الكود وكلمة المرور');
+  setL(''); lbusy(true);
+  try{ await auth.signInWithEmailAndPassword(code + DOMAIN, pw); }
+  catch(e){ setL(authMsg(e)); lbusy(false); }
+}
+
+async function doSetup(){
+  const key = $('#sk').value.trim(), name = $('#sn').value.trim(), code = $('#sc').value.trim().toLowerCase(), pw = $('#sp').value;
+  if(key !== SETUP_KEY) return setL('مفتاح الإعداد غير صحيح');
+  if(!name) return setL('اكتب الاسم');
+  if(!/^[a-z0-9._-]{3,20}$/.test(code)) return setL('الكود: 3 إلى 20 حرفاً إنكليزياً أو أرقاماً');
+  if(pw.length < 6) return setL('كلمة المرور 6 أحرف على الأقل');
+  setL(''); lbusy(true); S.busy = true;
+  try{
+    const cred = await auth.createUserWithEmailAndPassword(code + DOMAIN, pw);
+    await db.ref('users/' + cred.user.uid).set({code, name, role:'sup', active:true, color:0, created:Date.now()});
+    await db.ref('setup').set({done:true, t:Date.now(), by:cred.user.uid});
+    S.busy = false; S.setupDone = true;
+    await onAuth(cred.user);
+  }catch(e){
+    S.busy = false; setL(authMsg(e)); lbusy(false);
+    if(auth.currentUser) await auth.signOut().catch(() => {});
+  }
+}
+
+function logout(){ closeModal(); auth.signOut(); }
+
+function showView(v){ S.view = v; render(); }
+function togglePw(id){ const i = $('#' + id); i.type = i.type === 'password' ? 'text' : 'password'; }
+
+/* ---------------- الرسم الرئيسي ---------------- */
+function render(){
+  const app = $('#app');
+  const fo = document.activeElement;
+  const keep = (fo && fo.id && app.contains(fo) && 'value' in fo) ? {id:fo.id, v:fo.value, s:fo.selectionStart, e:fo.selectionEnd} : null;
+  const vals = {};
+  app.querySelectorAll('input[id],textarea[id]').forEach(e => { vals[e.id] = e.value; });
+  if(S.view === 'splash') app.innerHTML = splashHTML();
+  else if(S.view === 'guide') app.innerHTML = guideHTML();
+  else if(S.view === 'setup') app.innerHTML = setupHTML();
+  else if(S.view === 'login') app.innerHTML = loginHTML();
+  else app.innerHTML = (S.settings.appOpen === false && !isSup()) ? stoppedHTML() : shellHTML();
+  Object.entries(vals).forEach(([id, v]) => { const el = document.getElementById(id); if(el && v && el.value !== v) el.value = v; });
+  if(keep){
+    const el = document.getElementById(keep.id);
+    if(el){ el.value = keep.v; el.focus(); try{ el.setSelectionRange(keep.s, keep.e); }catch(_){} }
+  }
+  if(S.view === 'app') afterRender();
+}
+function refresh(){
+  if(S.view !== 'app') return;
+  if(S.tab === 'chat' && $('#msgs')){ updateMsgs(); updateBell(); refreshModal(); return; }
+  render(); refreshModal();
+}
+function afterRender(){
+  if(S.tab === 'chat'){
+    const m = $('#msgs'); if(m) m.scrollTop = m.scrollHeight;
+    markChatSeen();
+  }
+}
+
+const logoHTML = (cls = 'logo') => cls === 'mini' ? '' : `<img class="brand" src="logo.png" alt="الكفيل" onerror="this.outerHTML='<div class=&quot;brand-t&quot;>الكفيل</div>'">`;
+
+function splashHTML(){
+  return `<div class="hero"><div class="hero-top">${logoHTML()}</div><div class="loading">جاري التحميل...</div><div class="spin" style="margin-top:12px"></div></div>`;
+}
+
+function guideHTML(){
+  return `<div class="guide"><h2>خطوة واحدة قبل التشغيل</h2>
+  <p>لازم تربط التطبيق بقاعدة بيانات Firebase المجانية حتى يشتغل أونلاين لكل الفريق:</p>
+  <ol>
+   <li>ادخل console.firebase.google.com وأنشئ مشروعاً (مجاني، بدون بطاقة).</li>
+   <li>Build ← Authentication ← Get started ← فعّل <b>Email/Password</b>.</li>
+   <li>Build ← Realtime Database ← Create database، ثم افتح تبويب Rules والصق محتوى ملف <b>firebase-rules.json</b> واضغط Publish.</li>
+   <li>Project settings ← Your apps ← أضف تطبيق ويب ← انسخ <b>firebaseConfig</b>.</li>
+   <li>الصقه بأول ملف index.html مكان <b>FIREBASE_CONFIG</b> وغيّر <b>SETUP_KEY</b>.</li>
+  </ol></div>`;
+}
+
+function loginHTML(){
+  return `<div class="hero">
+    <div class="hero-top">${logoHTML()}<h1>${APP_NAME}</h1><p>منصة إدارة مشروع التخرج</p></div>
+    <form class="auth-card" onsubmit="event.preventDefault();doLogin()">
+      <h2>تسجيل الدخول</h2><p class="sub">ادخل بالكود وكلمة المرور اللي أعطاك إياها المشرف</p>
+      <div class="fld"><label>كود المستخدم</label><div class="inp"><input id="lc" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr" placeholder="مثال: ali01"></div></div>
+      <div class="fld"><label>كلمة المرور</label><div class="inp"><input id="lp" type="password" autocomplete="current-password" dir="ltr"><button type="button" class="eye" onclick="togglePw('lp')">${ic('eye', 20)}</button></div></div>
+      <div class="err" id="lerr"></div>
+      <button class="btn block" id="lbtn" type="submit">دخول</button>
+      ${S.setupDone ? '' : '<button type="button" class="link" onclick="showView(\'setup\')">أول مرة؟ إعداد المنصة وإنشاء حساب المشرف</button>'}
+    </form></div>`;
+}
+
+function setupHTML(){
+  return `<div class="hero">
+    <div class="hero-top">${logoHTML()}<h1>إعداد المنصة</h1><p>إنشاء حساب المشرف لأول مرة</p></div>
+    <form class="auth-card" onsubmit="event.preventDefault();doSetup()">
+      <div class="fld"><label>مفتاح الإعداد</label><div class="inp"><input id="sk" dir="ltr" autocomplete="off"></div></div>
+      <div class="fld"><label>اسم المشرف</label><div class="inp"><input id="sn" autocomplete="name"></div></div>
+      <div class="fld"><label>كود الدخول (إنكليزي)</label><div class="inp"><input id="sc" dir="ltr" autocapitalize="none" autocomplete="off"></div></div>
+      <div class="fld"><label>كلمة المرور</label><div class="inp"><input id="sp" type="password" dir="ltr" autocomplete="new-password"></div></div>
+      <div class="err" id="lerr"></div>
+      <button class="btn block" id="lbtn" type="submit">إنشاء حساب المشرف</button>
+      <button type="button" class="link" onclick="showView('login')">رجوع</button>
+    </form></div>`;
+}
+
+/* ---------------- مكونات مشتركة ---------------- */
+function av(id, size = 34){
+  const n = uname(id), on = S.presence[id] && S.presence[id].on;
+  return `<div class="av" style="width:${size}px;height:${size}px;background:${colorOf(id)};font-size:${Math.round(size * .42)}px">${S.photos[id] ? `<img src="${S.photos[id]}" alt="">` : esc(n.trim().charAt(0))}${on ? '<span class="dot"></span>' : ''}</div>`;
+}
+const assignees = t => Object.keys(t.assignees || {});
+const taskArr = () => Object.entries(S.tasks).map(([id, t]) => ({id, ...t}));
+function isLate(t){ return t.status !== 'done' && t.due && t.due < todayStr(); }
+function subProg(t){
+  const s = t.subs || [];
+  if(t.status === 'done') return 100;
+  if(!s.length) return Math.max(0, Math.min(100, +t.progress || 0));
+  return Math.round(s.filter(x => x && x.d).length / s.length * 100);
+}
+function sortTasks(a, b){
+  const o = {doing:0, todo:1, done:2};
+  return (o[a.status] - o[b.status]) || ((a.due || '9') > (b.due || '9') ? 1 : (a.due || '9') < (b.due || '9') ? -1 : 0) || (b.created - a.created);
+}
+function stats(list){
+  const total = list.length, done = list.filter(t => t.status === 'done').length;
+  return {total, done, late:list.filter(isLate).length, left:total - done, pct: total ? Math.round(list.reduce((a, t) => a + subProg(t), 0) / total) : 0};
+}
+function canAct(t){ if(isSup()) return true; return assignees(t).includes(me()) && !t.locked && !S.settings.frozen; }
+const isMuted = () => !!(S.profile && S.profile.muted) && !isSup();
+
+function taskCard(t){
+  const late = isLate(t), sp = ((t.subs || []).length || t.progress) ? subProg(t) : null;
+  const dl = t.due ? daysLeft(t.due) : null;
+  const dueTxt = t.due ? (t.status === 'done' ? fmtDate(t.due) : dl < 0 ? `متأخرة ${-dl} يوم` : dl === 0 ? 'التسليم اليوم' : dl === 1 ? 'التسليم غداً' : `بعد ${dl} يوم · ${fmtDate(t.due)}`) : 'بدون موعد';
+  return `<div class="tcard ${t.status} ${late ? 'late' : ''}" onclick="openTask('${t.id}')">
+    <div class="tags">
+      <span class="chip ${t.priority}">${PRIO[t.priority] || ''}</span>
+      ${t.chapter ? `<span class="chip">${esc(t.chapter)}</span>` : ''}
+      ${t.status === 'done' ? `<span class="chip ok">تم${t.approved ? ' ومعتمدة' : ''}</span>` : late ? '<span class="chip late">متأخرة</span>' : `<span class="chip ${t.status === 'doing' ? 'doing' : ''}">${STAT[t.status]}</span>`}
+    </div>
+    <h3>${esc(t.title)}</h3>
+    ${sp !== null ? `<div class="bar" style="margin-bottom:9px"><i style="width:${sp}%"></i></div>` : ''}
+    <div class="spread"><div class="stack">${assignees(t).slice(0, 5).map(u => av(u, 28)).join('') || '<span class="muted">غير مسندة</span>'}</div>
+    <span class="muted">${dueTxt}</span></div>
+    ${t.status === 'done' ? `<div class="muted" style="margin-top:6px">${t.closed ? 'أكملها المشرف' : 'أنجزها ' + esc(uname(t.doneBy))} · ${ago(t.doneAt)}</div>` : ''}
+  </div>`;
+}
+
+/* ---------------- الهيكل العام ---------------- */
+const TABS = [['home','home','الرئيسية'], ['tasks','tasks','المهام'], ['chat','chat','الدردشة'], ['team','team','الفريق'], ['more','more','المزيد']];
+function unreadChat(){
+  return Object.values(S.chat).filter(m => m.t > S.chatSeen && m.uid !== me()).length;
+}
+function shellHTML(){
+  const un = S.tab === 'chat' ? 0 : unreadChat();
+  const nu = unreadN();
+  const frBar = (S.settings.frozen && !isSup()) ? '<div class="updbar"><span>المشروع مجمّد حالياً: عرض فقط</span></div>' : '';
+  const updBar = ((S.settings.updateId || null) !== S.baseUpd) ? `<div class="updbar"><span>يوجد تحديث جديد للتطبيق</span><button class="btn sm gold" onclick="doUpdate()">تحديث الآن</button></div>` : '';
+  const titles = {home:APP_NAME, tasks:'المهام', chat:'دردشة الفريق', team:'الفريق', more:'المزيد'};
+  return `<div class="shell">
+   <header class="top">${logoHTML('mini')}<div class="tt"><b>${titles[S.tab]}</b><span>${UNI_NAME}</span></div>
+     <button onclick="openNotifs()" aria-label="الإشعارات">${ic('bell', 20)}<span class="bb" id="bellb" style="${nu ? 'display:grid' : ''}">${nu || ''}</span></button>
+     <button onclick="toggleTheme()" aria-label="الوضع">${ic(document.documentElement.getAttribute('data-theme') === 'dark' ? 'sun' : 'moon', 20)}</button></header>
+   ${updBar}${frBar}
+   <main class="${S.tab === 'chat' ? 'chatmode' : ''}">${body()}</main>
+   ${S.tab === 'tasks' && isSup() ? `<button class="fab" onclick="openTaskForm()" aria-label="مهمة جديدة">${ic('plus', 26)}</button>` : ''}
+   <nav>${TABS.map(([k, i, l]) => `<button class="${S.tab === k ? 'on' : ''}" onclick="go('${k}')">${ic(i, 23)}<span>${l}</span>${k === 'chat' && un ? `<span class="badge">${un}</span>` : ''}</button>`).join('')}</nav>
+  </div>`;
+}
+function go(t){ S.tab = t; S.sub = null; render(); window.scrollTo(0, 0); }
+function body(){
+  return {home:viewHome, tasks:viewTasks, chat:viewChat, team:viewTeam, more:viewMore}[S.tab]();
+}
+
+/* ---------------- الرئيسية ---------------- */
+function viewHome(){
+  const all = taskArr(), st = stats(all), mine = all.filter(t => assignees(t).includes(me())), ms = stats(mine);
+  const h = new Date().getHours(), greet = h < 12 ? 'صباح الخير' : h < 18 ? 'مساء الخير' : 'مساء النور';
+  const C = 2 * Math.PI * 50, off = C * (1 - st.pct / 100);
+  const notice = Object.entries(S.notices).map(([id, n]) => ({id, ...n})).sort((a, b) => b.t - a.t)[0];
+  const upcoming = all.filter(t => t.status !== 'done' && t.due).sort((a, b) => a.due > b.due ? 1 : -1).slice(0, 4);
+  const lead = Object.keys(S.users).map(u => ({u, n:all.filter(t => t.status === 'done' && (t.doneBy === u || (t.closed && (assignees(t).includes(u) || (t.contrib && t.contrib[u]))))).length}))
+    .filter(x => x.n > 0).sort((a, b) => b.n - a.n).slice(0, 3);
+  const acts = Object.entries(S.activity).map(([id, a]) => ({id, ...a})).sort((a, b) => b.t - a.t).slice(0, 6);
+  const nextMeet = Object.entries(S.meetings).map(([id, m]) => ({id, ...m})).filter(m => m.when > Date.now() - 36e5).sort((a, b) => a.when - b.when)[0];
+  const studs = Object.entries(S.users).filter(([, u]) => u.role !== 'sup' && u.active !== false);
+  const teamCard = studs.length ? `<div class="sec-h">حالة الفريق <small>اضغط على الاسم لتشوف مهامه</small></div><div class="card" style="padding:4px 14px">${studs.map(([u, m]) => {
+    const s = stats(all.filter(t => assignees(t).includes(u)));
+    return `<button class="mini-row" onclick="openMember('${u}')">${av(u, 36)}<div class="grow"><div class="spread"><b>${esc(m.name)}</b><span class="muted">${s.done}/${s.total} منجزة</span></div><div class="bar" style="margin-top:5px"><i style="width:${s.pct}%"></i></div></div></button>`;
+  }).join('')}</div>` : '';
+  const dlv = S.settings.deadline ? daysLeft(S.settings.deadline) : null;
+  const projCard = (S.settings.projectTitle || dlv !== null) ? `<div class="card" style="background:var(--pri-soft)">${S.settings.projectTitle ? `<b>${esc(S.settings.projectTitle)}</b>` : ''}${dlv !== null ? `<div class="muted">${dlv > 0 ? 'باقي ' + dlv + ' يوم على تسليم البحث (' + fmtDate(S.settings.deadline) + ')' : dlv === 0 ? 'اليوم موعد تسليم البحث' : 'تجاوزتم موعد التسليم بـ ' + (-dlv) + ' يوم'}</div>` : ''}</div>` : '';
+  const myCard = !isSup() ? `<div class="card"><div class="row">${av(me(), 56)}<div class="grow"><b>${esc(S.profile.name)}</b><div class="muted">تقدمك الشخصي</div><div class="bar" style="margin:8px 0 4px"><i style="width:${ms.pct}%"></i></div><div class="muted">${ms.done} تم · ${ms.left} متبقية${ms.late ? ' · ' + ms.late + ' متأخرة' : ''}</div></div><div style="font-size:26px;font-weight:800">${ms.pct}%</div></div></div>` : '';
+  return `
+   <div class="hello"><h2>${greet}، ${esc(S.profile.name.split(' ')[0])}</h2><p>${isSup() ? 'مشرف المشروع' : 'عضو الفريق'}</p></div>
+   ${projCard}
+   ${myCard}
+   <div class="card"><div class="ringbox">
+     <div class="ring"><svg width="118" height="118" viewBox="0 0 118 118"><circle cx="59" cy="59" r="50" fill="none" stroke="var(--line)" stroke-width="11"/>
+       <circle class="v" cx="59" cy="59" r="50" fill="none" stroke="var(--ok)" stroke-width="11" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg>
+       <div class="n">${st.pct}%</div></div>
+     <div class="grow"><b>إنجاز المشروع</b><div class="muted" style="margin-bottom:8px">${st.done} من ${st.total} مهمة</div>
+       <div class="kpis"><div class="kpi"><b>${st.left}</b><span>متبقية</span></div><div class="kpi"><b style="color:var(--ok)">${st.done}</b><span>منجزة</span></div><div class="kpi"><b style="color:var(--red)">${st.late}</b><span>متأخرة</span></div></div>
+     </div></div></div>
+   ${teamCard}
+   ${notice ? `<div class="card notice"><div class="row" style="margin-bottom:4px">${ic('bell', 18)}<b>إعلان من المشرف</b></div><h3>${esc(notice.title)}</h3><p style="margin:0;white-space:pre-wrap">${esc(notice.text)}</p></div>` : ''}
+   ${nextMeet ? `<div class="card"><div class="row">${ic('cal', 22)}<div class="grow"><b>${esc(nextMeet.title)}</b><div class="muted">${fmtDT(nextMeet.when)}${nextMeet.place ? ' · ' + esc(nextMeet.place) : ''}</div></div></div></div>` : ''}
+   ${!isSup() ? `<div class="sec-h">مهامي <small>${ms.done} من ${ms.total}</small></div>
+     ${mine.length ? mine.sort(sortTasks).slice(0, 3).map(taskCard).join('') + (mine.length > 3 ? `<button class="btn ghost block" style="margin-top:0" onclick="S.filter='mine';go('tasks')">كل مهامي (${mine.length})</button>` : '') : '<div class="card empty">ماكو مهام مسندة إلك حالياً</div>'}` : ''}
+   <div class="sec-h">مواعيد قريبة</div>
+   ${upcoming.length ? upcoming.map(taskCard).join('') : '<div class="card empty">ماكو مواعيد تسليم قادمة</div>'}
+   ${lead.length ? `<div class="sec-h">الأكثر إنجازاً</div><div class="card">${lead.map((x, i) => `<div class="row" style="padding:6px 0"><div class="rank">${i + 1}</div>${av(x.u, 34)}<b class="grow">${esc(uname(x.u))}</b><span class="chip ok">${x.n} مهمة</span></div>`).join('')}</div>` : ''}
+   <div class="sec-h">آخر النشاطات ${isSup() && acts.length ? '<button class="btn sm danger" onclick="clearAct()">مسح السجل</button>' : ''}</div>
+   <div class="card acts">${acts.length ? acts.map(a => `<div class="arow"><div>${esc(a.text)}<div class="muted">${ago(a.t)}</div></div>${isSup() ? `<button class="xbtn" onclick="delAct('${a.id}')">${ic('x', 16)}</button>` : ''}</div>`).join('') : '<div class="empty">ماكو نشاط بعد</div>'}</div>`;
+}
+
+/* ---------------- المهام ---------------- */
+function viewTasks(){
+  const F = [['all','الكل'], ['mine','مهامي'], ['doing','جاري العمل'], ['todo','لم تبدأ'], ['done','تم'], ['late','متأخرة']];
+  let list = taskArr();
+  if(S.filter === 'mine') list = list.filter(t => assignees(t).includes(me()));
+  else if(S.filter === 'late') list = list.filter(isLate);
+  else if(S.filter !== 'all') list = list.filter(t => t.status === S.filter);
+  if(S.q.trim()){
+    const q = S.q.trim().toLowerCase();
+    list = list.filter(t => (t.title + ' ' + (t.desc || '') + ' ' + (t.chapter || '') + ' ' + assignees(t).map(uname).join(' ')).toLowerCase().includes(q));
+  }
+  list.sort(sortTasks);
+  return `<div class="search">${ic('search', 20)}<input id="q" placeholder="ابحث في المهام..." value="${esc(S.q)}" oninput="S.q=this.value;render()"></div>
+   <div class="chips">${F.map(([k, l]) => `<button class="fchip ${S.filter === k ? 'on' : ''}" onclick="S.filter='${k}';render()">${l}</button>`).join('')}</div>
+   ${list.length ? list.map(taskCard).join('') : `<div class="empty">${isSup() ? 'ماكو مهام. اضغط + حتى تضيف أول مهمة.' : 'ماكو مهام هنا.'}</div>`}`;
+}
+
+function sheet(inner){
+  return `<div class="sheet" onclick="event.stopPropagation()"><div class="grab"></div>${inner}</div>`;
+}
+function openModal(inner, state){
+  S.modal = state || {};
+  const m = $('#modal'); m.innerHTML = sheet(inner); m.classList.add('open'); document.body.classList.add('nosc');
+}
+function closeModal(){
+  S.modal = null; const m = $('#modal'); m.classList.remove('open'); m.innerHTML = ''; document.body.classList.remove('nosc');
+}
+function modalFocused(){
+  const a = document.activeElement;
+  if(a && $('#modal').contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return true;
+  const c = $('#cin'); return !!(c && c.value);
+}
+function refreshModal(){
+  if(!S.modal || modalFocused()) return;
+  const sh = $('#modal .sheet'); if(!sh) return;
+  const top = sh.scrollTop;
+  if(S.modal.type === 'task') openTask(S.modal.id, true);
+  else if(S.modal.type === 'notifs') sh.innerHTML = '<div class="grab"></div>' + notifsInner();
+  else if(S.modal.type === 'member') sh.innerHTML = '<div class="grab"></div>' + memberInner(S.modal.id);
+  else return;
+  const n = $('#modal .sheet'); if(n) n.scrollTop = top;
+}
+
+function openTask(id, silent){
+  const t = S.tasks[id]; if(!t){ closeModal(); return; }
+  t.id = id;
+  const subs = t.subs || [], can = canAct(t), canCmt = isSup() || (S.settings.commentsOpen !== false && !isMuted());
+  const html = `
+   <div class="spread"><h2 class="grow">${esc(t.title)}</h2>${isSup() ? `<button class="btn sm soft" onclick="openTaskForm('${id}')">${ic('edit', 16)}تعديل</button>` : ''}</div>
+   <div class="tags" style="margin:6px 0 10px"><span class="chip ${t.priority}">أولوية ${PRIO[t.priority] || ''}</span>${t.chapter ? `<span class="chip">${esc(t.chapter)}</span>` : ''}${t.due ? `<span class="chip ${isLate(t) ? 'late' : ''}">${ic('cal', 13)} ${fmtDate(t.due)}</span>` : ''}${t.approved ? '<span class="chip ok">معتمدة من المشرف</span>' : ''}${t.locked ? '<span class="chip late">مقفلة</span>' : ''}</div>
+   ${t.desc ? `<p style="white-space:pre-wrap;margin:0 0 10px">${esc(t.desc)}</p>` : ''}
+   <div class="muted" style="margin-bottom:4px">المسؤولون ${t.created ? '· أُسندت ' + fmtDate(dstr(new Date(t.created))) : ''}</div>
+   <div style="margin-bottom:8px">${assignees(t).map(u => `<div class="row" style="gap:8px;padding:4px 0">${av(u, 28)}<b style="font-size:14px" class="grow">${esc(uname(u))}${t.assigned && t.assigned[u] ? `<span class="muted"> · منذ ${fmtDate(dstr(new Date(t.assigned[u])))}</span>` : ''}</b>${isSup() && t.status !== 'done' ? `<button class="btn sm soft" onclick="exemptUser('${id}','${u}')">إعفاء</button>` : ''}</div>`).join('') || '<span class="muted">غير مسندة</span>'}</div>
+   ${Object.keys(t.contrib || {}).length ? `<div class="muted">ساهموا وأُعفوا من المسؤولية</div><div class="row wrap" style="margin-bottom:8px">${Object.keys(t.contrib).map(u => `<span class="chip ok">${esc(uname(u))}</span>`).join('')}</div>` : ''}
+   <div class="muted">الحالة</div>
+   <div class="statusbar">${['todo', 'doing', 'done'].map(s => `<button class="${t.status === s ? 'on' : ''} s-${s}" ${can ? '' : 'disabled'} onclick="setStatus('${id}','${s}')">${STAT[s]}</button>`).join('')}</div>
+   ${can && t.status !== 'done' && !subs.length ? `<div class="muted" style="margin-top:6px">نسبة إنجازك: <b id="pv">${t.progress || 0}%</b></div><input type="range" min="0" max="100" step="5" value="${t.progress || 0}" style="width:100%;accent-color:var(--pri)" oninput="$('#pv').textContent=this.value+'%'" onchange="setProgress('${id}',this.value)">` : ''}
+   ${t.status === 'done' ? `<div class="muted">${t.closed ? 'أكملها المشرف' : 'أنجزها ' + esc(uname(t.doneBy))} · ${ago(t.doneAt)}</div>` : ''}
+   ${isSup() && t.status !== 'done' ? `<button class="btn gold block" style="margin-top:8px" onclick="closeTask('${id}')">${ic('check', 18)}إكمال المهمة وإعفاء المسؤولين</button>` : ''}
+   ${isSup() && t.status === 'done' && !t.approved ? `<button class="btn gold block" style="margin-top:8px" onclick="approve('${id}')">${ic('check', 18)}اعتماد الإنجاز</button>` : ''}
+   ${subs.length ? `<div class="sec-h" style="margin-top:14px">الخطوات <small>${subs.filter(x => x && x.d).length}/${subs.length}</small></div>
+     ${subs.map((s, i) => `<button class="sub-row" ${can ? '' : 'disabled'} onclick="toggleSub('${id}',${i})"><span class="box ${s.d ? 'on' : ''}">${s.d ? ic('check', 15) : ''}</span><span style="${s.d ? 'text-decoration:line-through;color:var(--muted)' : ''}">${esc(s.t)}</span></button>`).join('')}` : ''}
+   <div class="sec-h" style="margin-top:14px">التعليقات</div>
+   <div id="cmts">${cmtsHTML(id)}</div>
+   ${canCmt ? `<div class="pick" id="mp2" style="display:none;margin-top:8px"></div>
+   <div class="row" style="margin-top:8px"><button class="atbtn" onclick="toggleMP('cin','mp2')" aria-label="منشن">@</button><div class="grow fld" style="margin:0"><input id="cin" placeholder="اكتب تعليقاً..." onkeydown="if(event.key==='Enter')addComment('${id}')"></div>
+     <button class="btn" onclick="addComment('${id}')">${ic('send', 18)}</button></div>` : `<div class="muted" style="margin-top:8px">${isMuted() ? 'تم كتمك من التعليقات.' : 'التعليقات موقوفة حالياً.'}</div>`}
+   ${isSup() ? `<button class="btn soft block" onclick="toggleLock('${id}')">${t.locked ? 'فتح المهمة للتعديل' : 'قفل المهمة (منع الطلاب من التعديل)'}</button><button class="btn soft block" onclick="remindTask('${id}')">${ic('bell', 18)}تذكير المسؤولين بهذي المهمة</button><button class="btn danger block" onclick="delTask('${id}')">${ic('trash', 18)}حذف المهمة</button>` : ''}`;
+  if(silent){ const sh = $('#modal .sheet'); if(sh){ sh.innerHTML = '<div class="grab"></div>' + html; S.modal = {type:'task', id}; return; } }
+  openModal(html, {type:'task', id});
+}
+function cmtsHTML(id){
+  const c = S.comments[id] ? Object.entries(S.comments[id]).map(([k, v]) => ({k, ...v})).sort((a, b) => a.t - b.t) : [];
+  return c.length ? c.map(x => `<div class="cm">${(x.uid === me() || isSup()) ? `<button class="x" onclick="delComment('${id}','${x.k}')">${ic('x', 14)}</button>` : ''}<b>${esc(uname(x.uid))}</b> <span class="tm">${ago(x.t)}</span><div style="white-space:pre-wrap">${fmt(x.text)}</div></div>`).join('') : '<div class="muted">ماكو تعليقات بعد</div>';
+}
+function refreshComments(){
+  if(S.modal && S.modal.type === 'task'){ const el = $('#cmts'); if(el) el.innerHTML = cmtsHTML(S.modal.id); }
+}
+
+function act(text){ return db.ref('activity').push({uid:me(), text, t:Date.now()}); }
+
+function setStatus(id, st){
+  const t = S.tasks[id]; if(!t || t.status === st || !canAct(t)) return;
+  const upd = {status:st, approved:false, closed:null};
+  if(st === 'doing') upd.startedAt = Date.now();
+  if(st === 'done'){ upd.doneAt = Date.now(); upd.doneBy = me(); } else { upd.doneAt = null; upd.doneBy = null; }
+  W(db.ref('tasks/' + id).update(upd));
+  const n = S.profile.name, ref = {type:'task', id};
+  if(st === 'done'){ act(`${n} أنجز مهمة: ${t.title}`); notify(activeIds(), `${n} أنجز مهمة: ${t.title}`, ref); }
+  else if(st === 'doing'){ act(`${n} بدأ العمل على: ${t.title}`); notify(supIds(), `${n} بدأ العمل على: ${t.title}`, ref); }
+  else act(`${n} أعاد المهمة للجديدة: ${t.title}`);
+}
+function approve(id){
+  const t = S.tasks[id]; W(db.ref('tasks/' + id + '/approved').set(true)); act(`المشرف اعتمد إنجاز: ${t.title}`);
+  notify(assignees(t), `المشرف اعتمد إنجاز: ${t.title}`, {type:'task', id});
+}
+function toggleSub(id, i){
+  const t = S.tasks[id]; if(!canAct(t)) return;
+  W(db.ref(`tasks/${id}/subs/${i}/d`).set(!(t.subs[i] && t.subs[i].d)));
+}
+function addComment(id){
+  if(!(isSup() || (S.settings.commentsOpen !== false && !isMuted()))) return toast('التعليقات موقوفة');
+  const el = $('#cin'), text = el.value.trim(); if(!text) return;
+  el.value = '';
+  const t = S.tasks[id], men = mentionsIn(text), ref = {type:'task', id};
+  W(db.ref('comments/' + id).push({uid:me(), text, t:Date.now()}));
+  act(`${S.profile.name} علّق على: ${t.title}`);
+  notify(men, `${S.profile.name} ذكرك في تعليق على «${t.title}»`, ref);
+  notify([...assignees(t), ...supIds()].filter(u => !men.includes(u)), `${S.profile.name} علّق على «${t.title}»`, ref);
+}
+function delComment(tid, cid){ W(db.ref('comments/' + tid + '/' + cid).remove()); }
+function delTask(id){
+  if(!confirm('حذف المهمة نهائياً؟')) return;
+  const t = S.tasks[id]; closeModal();
+  W(db.ref('tasks/' + id).remove()); db.ref('comments/' + id).remove().catch(() => {});
+  act(`المشرف حذف مهمة: ${t.title}`);
+}
+
+function openTaskForm(id, pre){
+  const t = id ? S.tasks[id] : {title:'', desc:'', priority:'md', chapter:CHAPTERS[0], due:'', assignees:(pre ? {[pre]:true} : {}), subs:[]};
+  const members = Object.entries(S.users).filter(([, u]) => u.active !== false);
+  openModal(`<h2>${id ? 'تعديل المهمة' : 'مهمة جديدة'}</h2>
+   <div class="fld"><label>العنوان</label><input id="f_t" value="${esc(t.title)}" placeholder="مثال: كتابة الفصل الأول"></div>
+   <div class="fld"><label>التفاصيل</label><textarea id="f_d">${esc(t.desc)}</textarea></div>
+   <div class="fld"><label>الفصل / القسم</label><select id="f_c">${CHAPTERS.map(c => `<option ${c === t.chapter ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
+   <div class="fld"><label>الأولوية</label><select id="f_p">${Object.entries(PRIO).map(([k, v]) => `<option value="${k}" ${k === t.priority ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+   <div class="fld"><label>تاريخ التسليم</label><input id="f_due" type="date" value="${esc(t.due || '')}"></div>
+   <div class="fld"><label>المسؤولون</label><div class="pick" id="f_as">${members.map(([u]) => `<button type="button" data-u="${u}" class="${t.assignees && t.assignees[u] ? 'on' : ''}" onclick="this.classList.toggle('on')">${av(u, 22)}${esc(uname(u))}</button>`).join('')}</div></div>
+   <div class="fld"><label>الخطوات (كل خطوة بسطر)</label><textarea id="f_s" placeholder="جمع المصادر&#10;كتابة المسودة&#10;المراجعة">${esc((t.subs || []).map(s => s.t).join('\n'))}</textarea></div>
+   <button class="btn block" onclick="saveTask('${id || ''}')">${id ? 'حفظ التعديلات' : 'إضافة المهمة'}</button>`, {type:'form'});
+}
+function saveTask(id){
+  const title = $('#f_t').value.trim(); if(!title) return toast('اكتب عنوان المهمة');
+  const as = {}; document.querySelectorAll('#f_as button.on').forEach(b => as[b.dataset.u] = true);
+  const old = id ? (S.tasks[id].subs || []) : [];
+  const subs = $('#f_s').value.split('\n').map(x => x.trim()).filter(Boolean).map(x => {
+    const o = old.find(s => s && s.t === x); return {t:x, d:o ? !!o.d : false};
+  });
+  const data = {title, desc:$('#f_d').value.trim(), chapter:$('#f_c').value, priority:$('#f_p').value, due:$('#f_due').value || '', assignees:as, subs};
+  closeModal();
+  const now = Date.now();
+  if(id){
+    const prev = Object.keys(S.tasks[id].assignees || {});
+    Object.keys(as).filter(u => !prev.includes(u)).forEach(u => { data['assigned/' + u] = now; });
+    W(db.ref('tasks/' + id).update(data)); act(`المشرف عدّل المهمة: ${title}`);
+    notify(Object.keys(as).filter(u => !prev.includes(u)), `كُلّفت بمهمة: ${title}`, {type:'task', id});
+  }else{
+    const r = db.ref('tasks').push();
+    const assigned = {}; Object.keys(as).forEach(u => { assigned[u] = now; });
+    W(r.set({...data, assigned, status:'todo', created:now, by:me()}));
+    const names = Object.keys(as).map(uname).join('، ');
+    act(`المشرف أضاف مهمة جديدة: ${title}${names ? ' (' + names + ')' : ''}`);
+    notify(Object.keys(as), `كُلّفت بمهمة جديدة: ${title}`, {type:'task', id:r.key});
+  }
+  toast('تم الحفظ');
+}
+
+/* ---------------- الدردشة ---------------- */
+function msgsHTML(){
+  const list = Object.entries(S.chat).map(([id, m]) => ({id, ...m})).sort((a, b) => a.t - b.t);
+  if(!list.length) return '<div class="empty">ابدأ المحادثة مع الفريق</div>';
+  return list.map(m => {
+    const x = (m.uid === me() || isSup()) ? `<button class="x" onclick="delChat('${m.id}')" aria-label="حذف">${ic('x', 12)}</button>` : '';
+    return m.uid === me()
+      ? `<div class="msg me"><div class="tx">${fmt(m.text)}</div><div class="tm">${fmtTime(m.t)}${x}</div></div>`
+      : `<div class="msg"><div class="who">${esc(uname(m.uid))}</div><div class="tx">${fmt(m.text)}</div><div class="tm">${fmtTime(m.t)}${x}</div></div>`;
+  }).join('');
+}
+const chatOpen = () => S.settings.chatOpen !== false;
+function viewChat(){
+  const open = chatOpen();
+  const composer = `<div class="pick" id="mp1" style="display:none;padding:8px 12px;background:var(--surface);border-top:1px solid var(--line)"></div>
+   <div class="composer"><button class="atbtn" onclick="toggleMP('cm','mp1')" aria-label="منشن">@</button>
+   <textarea id="cm" rows="1" placeholder="اكتب رسالة..." onkeydown="if(event.key==='Enter'&&!event.shiftKey&&innerWidth>700){event.preventDefault();sendChat()}"></textarea>
+   <button class="send" onclick="sendChat()" aria-label="إرسال">${ic('send', 20)}</button></div>`;
+  return `<div class="chat">
+   ${isSup() ? `<div class="spread chatbar"><span class="muted">${open ? 'الدردشة مفتوحة للجميع' : 'الدردشة موقوفة عن الطلاب'}</span><button class="btn sm ${open ? 'danger' : ''}" onclick="toggleChat()">${open ? 'إيقاف الدردشة' : 'فتح الدردشة'}</button></div>`
+     : (!open ? '<div class="chatbar muted">الدردشة موقوفة من المشرف حالياً</div>' : '')}
+   <div class="msgs" id="msgs">${msgsHTML()}</div>
+   ${isMuted() ? '<div class="chatbar muted">تم كتمك من الدردشة من قبل المشرف</div>' : ((open || isSup()) ? composer : '')}</div>`;
+}
+function toggleChat(){
+  const open = chatOpen();
+  W(db.ref('settings/chatOpen').set(!open));
+  act(open ? 'المشرف أوقف الدردشة' : 'المشرف فتح الدردشة');
+  notify(activeIds(), open ? 'المشرف أوقف الدردشة مؤقتاً' : 'المشرف فتح الدردشة');
+}
+function markChatSeen(){ S.chatSeen = Date.now(); localStorage.setItem('bt_chatseen', S.chatSeen); }
+function updateMsgs(){
+  const m = $('#msgs'); if(!m) return;
+  const bottom = m.scrollHeight - m.scrollTop - m.clientHeight < 90;
+  m.innerHTML = msgsHTML(); if(bottom) m.scrollTop = m.scrollHeight;
+}
+function refreshChat(){
+  if(S.view !== 'app') return;
+  if(S.tab === 'chat'){ updateMsgs(); markChatSeen(); }
+  else render();
+}
+function sendChat(){
+  if(!chatOpen() && !isSup()) return toast('الدردشة موقوفة من المشرف');
+  if(isMuted()) return toast('تم كتمك من الدردشة');
+  const el = $('#cm'), text = el.value.trim(); if(!text) return;
+  el.value = ''; el.focus();
+  const men = mentionsIn(text);
+  W(db.ref('chat').push({uid:me(), text, t:Date.now()}));
+  notify(men, `${S.profile.name} ذكرك في الدردشة: ${text.slice(0, 60)}`, {type:'chat'});
+}
+function delChat(id){ W(db.ref('chat/' + id).remove()); }
+
+/* ---------------- الفريق ---------------- */
+function taskLine(t, u){
+  const contrib = t.contrib && t.contrib[u];
+  const st = t.status === 'done' ? '<span class="chip ok">تم</span>' : isLate(t) ? '<span class="chip late">متأخرة</span>' : t.status === 'doing' ? '<span class="chip doing">جاري العمل</span>' : '<span class="chip">لم تبدأ</span>';
+  const asg = (t.assigned && t.assigned[u]) || t.created, parts = [];
+  if(asg) parts.push('أُسندت ' + fmtDate(dstr(new Date(asg))));
+  if(t.due) parts.push('التسليم ' + fmtDate(t.due));
+  if(t.status !== 'done' && subProg(t) > 0) parts.push('الإنجاز ' + subProg(t) + '%');
+  if(t.status === 'done' && t.doneAt) parts.push((t.closed ? 'أكملها المشرف ' : 'أنجزها ') + fmtDate(dstr(new Date(t.doneAt))));
+  else if(t.status === 'doing' && t.startedAt) parts.push('بدأها ' + fmtDate(dstr(new Date(t.startedAt))));
+  return `<button class="tline" onclick="event.stopPropagation();openTask('${t.id}')"><div class="spread"><b>${esc(t.title)}</b>${contrib ? '<span class="chip ok">ساهم · معفى</span>' : st}</div><div class="muted">${parts.join(' · ')}</div></button>`;
+}
+function viewTeam(){
+  const all = taskArr();
+  const mem = Object.entries(S.users).sort((a, b) => (a[1].role === 'sup' ? -1 : 1) - (b[1].role === 'sup' ? -1 : 1));
+  return `${isSup() ? `<div class="row" style="margin-bottom:12px"><button class="btn grow" onclick="openMemberForm()">${ic('plus', 18)}إضافة عضو</button><button class="btn gold grow" onclick="openRemind([])">${ic('bell', 18)}إرسال تنبيه</button></div>` : ''}
+   <p class="muted" style="margin:0 2px 10px">كل عضو وشنو مكلّف بيه وحالته. اضغط على الاسم للتفاصيل.</p>
+   ${mem.map(([u, m]) => {
+     const mine = all.filter(t => assignees(t).includes(u) || (t.contrib && t.contrib[u])).sort(sortTasks);
+     const own = mine.filter(t => assignees(t).includes(u)), s = stats(own), pr = S.presence[u];
+     const shown = mine.slice(0, 4);
+     return `<div class="card" style="cursor:pointer" onclick="openMember('${u}')"><div class="row">${av(u, 46)}<div class="grow"><b>${esc(m.name)}</b> ${m.role === 'sup' ? '<span class="chip md">مشرف</span>' : ''} ${m.active === false ? '<span class="chip late">معطّل</span>' : ''} ${m.muted ? '<span class="chip late">مكتوم</span>' : ''}
+       <div class="muted">${pr && pr.on ? 'متصل الآن' : pr && pr.t ? 'آخر ظهور ' + ago(pr.t) : 'لم يدخل بعد'}${isSup() ? ' · كود: ' + esc(m.code) : ''}</div></div>
+       ${isSup() && u !== me() ? `<button class="btn sm ${m.active === false ? 'soft' : 'danger'}" onclick="event.stopPropagation();toggleActive('${u}')">${m.active === false ? 'تفعيل' : 'تعطيل'}</button>` : ''}</div>
+       ${m.role !== 'sup' ? `<div class="spread" style="margin:10px 0 5px"><span class="muted">${s.done} تم · ${s.left} متبقية${s.late ? ' · ' + s.late + ' متأخرة' : ''}</span><span class="muted">${s.pct}%</span></div><div class="bar"><i style="width:${s.pct}%"></i></div>
+       ${shown.length ? shown.map(t => taskLine(t, u)).join('') : '<div class="muted" style="margin-top:8px">ماكو مهام مسندة له</div>'}
+       ${mine.length > 4 ? `<div class="muted" style="margin-top:8px">+ ${mine.length - 4} مهام أخرى، اضغط لعرضها</div>` : ''}` : ''}</div>`;
+   }).join('')}`;
+}
+function openMember(u){ openModal(memberInner(u), {type:'member', id:u}); }
+function memberInner(u){
+  const m = S.users[u]; if(!m) return '<div class="empty">العضو غير موجود</div>';
+  const all = taskArr().sort(sortTasks);
+  const mine = all.filter(t => assignees(t).includes(u)), s = stats(mine);
+  const todo = mine.filter(t => t.status !== 'done'), done = mine.filter(t => t.status === 'done');
+  const helped = all.filter(t => t.contrib && t.contrib[u]);
+  const sec = (title, list, empty) => `<div class="sec-h">${title} <small>${list.length}</small></div>${list.length ? list.map(t => taskLine(t, u)).join('') : `<div class="muted">${empty}</div>`}`;
+  return `<div class="row">${av(u, 54)}<div class="grow"><h2 style="margin:0">${esc(m.name)}</h2><div class="muted">${m.role === 'sup' ? 'مشرف' : 'طالب'}${isSup() ? ' · كود: ' + esc(m.code) : ''}</div></div></div>
+   <div class="kpis" style="margin:12px 0"><div class="kpi"><b>${s.left}</b><span>متبقية</span></div><div class="kpi"><b style="color:var(--ok)">${s.done}</b><span>تم</span></div><div class="kpi"><b style="color:var(--red)">${s.late}</b><span>متأخرة</span></div></div>
+   <div class="bar"><i style="width:${s.pct}%"></i></div>
+   ${isSup() && m.role !== 'sup' ? `<div class="row wrap" style="margin:12px 0"><button class="btn sm gold" onclick="openTaskForm(null,'${u}')">${ic('plus', 16)}مهمة جديدة له</button><button class="btn sm soft" onclick="openRemind(['${u}'])">${ic('bell', 16)}إرسال تنبيه</button></div>` : ''}
+   ${isSup() && u !== me() ? `<div class="row wrap" style="margin:8px 0"><button class="btn sm soft" onclick="setRoleOf('${u}','${m.role === 'sup' ? 'stu' : 'sup'}')">${m.role === 'sup' ? 'تخفيض إلى طالب' : 'ترقية إلى مشرف'}</button><button class="btn sm soft" onclick="openRename('${u}')">تعديل الاسم</button><button class="btn sm soft" onclick="toggleMute('${u}')">${m.muted ? 'إلغاء الكتم' : 'كتم من الدردشة والتعليقات'}</button><button class="btn sm danger" onclick="deleteMember('${u}')">${ic('trash', 15)}حذف العضو</button></div>` : ''}
+   ${sec('المطلوب منه', todo, 'ماكو مهام متبقية')}
+   ${sec('اللي أنجزه', done, 'ما أنجز شي لحد الآن')}
+   ${helped.length ? sec('ساهم وأُعفي من المسؤولية', helped, '') : ''}`;
+}
+
+function openMemberForm(){
+  const n = Object.keys(S.users).length;
+  openModal(`<h2>إضافة عضو</h2><p class="muted">أعطِ العضو الكود وكلمة المرور، وهو يغيّر كلمته من حسابي.</p>
+   <div class="fld"><label>الاسم</label><input id="m_n" autocomplete="off"></div>
+   <div class="fld"><label>كود الدخول (إنكليزي)</label><input id="m_c" dir="ltr" autocapitalize="none" autocomplete="off" placeholder="مثال: sara02"></div>
+   <div class="fld"><label>كلمة المرور (6 أحرف فأكثر)</label><input id="m_p" dir="ltr" autocomplete="off"></div>
+   <div class="fld"><label>الصلاحية</label><select id="m_r"><option value="stu">طالب</option><option value="sup">مشرف</option></select></div>
+   <div class="err" id="merr"></div>
+   <button class="btn block" id="mbtn" onclick="createMember(${n})">إنشاء الحساب</button>`, {type:'form'});
+}
+async function createMember(n){
+  const name = $('#m_n').value.trim(), code = $('#m_c').value.trim().toLowerCase(), pw = $('#m_p').value, role = $('#m_r').value, err = $('#merr');
+  if(!name) return err.textContent = 'اكتب الاسم';
+  if(!/^[a-z0-9._-]{3,20}$/.test(code)) return err.textContent = 'الكود: 3 إلى 20 حرفاً إنكليزياً أو أرقاماً';
+  if(pw.length < 6) return err.textContent = 'كلمة المرور 6 أحرف على الأقل';
+  if(Object.values(S.users).filter(u => u.role !== 'sup').length >= 8 && role === 'stu') return err.textContent = 'وصلتم للحد المحدد: 8 طلاب';
+  $('#mbtn').disabled = true; err.textContent = '';
+  try{
+    const sec = firebase.apps.find(a => a.name === 'sec') || firebase.initializeApp(FIREBASE_CONFIG, 'sec');
+    const cred = await sec.auth().createUserWithEmailAndPassword(code + DOMAIN, pw);
+    const uid = cred.user.uid;
+    await sec.auth().signOut();
+    await db.ref('users/' + uid).set({code, name, role, active:true, color:n % COLORS.length, created:Date.now()});
+    act(`المشرف أضاف العضو: ${name}`);
+    closeModal(); toast(`تم إنشاء حساب ${name}`);
+  }catch(e){ err.textContent = authMsg(e); const b = $('#mbtn'); if(b) b.disabled = false; }
+}
+function toggleActive(u){
+  const m = S.users[u], to = m.active === false;
+  if(!confirm(to ? `تفعيل حساب ${m.name}؟` : `تعطيل حساب ${m.name}؟ ما راح يقدر يدخل.`)) return;
+  W(db.ref('users/' + u + '/active').set(to));
+}
+
+/* ---------------- المزيد ---------------- */
+function viewMore(){
+  if(S.sub) return {notices:subNotices, meetings:subMeetings, links:subLinks, profile:subProfile, notes:subNotes, admin:subAdmin}[S.sub]();
+  const L = (ico, t, f) => `<button class="li" onclick="${f}"><span class="ico">${ic(ico, 21)}</span><b class="grow">${t}</b>${ic('back', 18)}</button>`;
+  return `<div class="card" style="padding:6px 14px">
+    ${L('bell', 'الإعلانات', "S.sub='notices';render()")}
+    ${L('cal', 'الاجتماعات', "S.sub='meetings';render()")}
+    ${L('link', 'الملفات والروابط', "S.sub='links';render()")}
+    ${L('edit', 'مفكرتي', "S.sub='notes';render()")}
+    ${isSup() ? L('more', 'لوحة التحكم', "S.sub='admin';render()") : ''}
+    ${L('file', 'تقرير المشروع', 'openReport()')}
+    ${L('user', 'حسابي', "S.sub='profile';render()")}
+    ${'Notification' in window && Notification.permission === 'default' ? L('bell', 'تفعيل إشعارات الجهاز', 'askNotif()') : ''}
+    ${L('logout', 'تسجيل الخروج', 'logout()')}
+   </div><p class="muted" style="text-align:center">${APP_NAME} · ${UNI_NAME}</p>`;
+}
+const backBtn = t => `<div class="row" style="margin:0 0 12px"><button class="btn sm soft" onclick="S.sub=null;render()">${ic('back', 16)}رجوع</button><b style="font-size:18px">${t}</b></div>`;
+function askNotif(){ Notification.requestPermission().then(() => render()); }
+
+function subNotices(){
+  const list = Object.entries(S.notices).map(([id, n]) => ({id, ...n})).sort((a, b) => b.t - a.t);
+  return backBtn('الإعلانات') + (isSup() ? `<button class="btn block" style="margin:0 0 12px" onclick="openNoticeForm()">${ic('plus', 18)}إعلان جديد</button>` : '') +
+    (list.length ? list.map(n => `<div class="card notice"><div class="spread"><h3 style="margin:0">${esc(n.title)}</h3>${isSup() ? `<button class="btn sm danger" onclick="delItem('notices','${n.id}')">${ic('trash', 15)}</button>` : ''}</div><p style="white-space:pre-wrap;margin:6px 0">${esc(n.text)}</p><div class="muted">${ago(n.t)}</div></div>`).join('') : '<div class="empty">ماكو إعلانات</div>');
+}
+function openNoticeForm(){
+  openModal(`<h2>إعلان جديد</h2><div class="fld"><label>العنوان</label><input id="n_t"></div><div class="fld"><label>النص</label><textarea id="n_x"></textarea></div>
+   <button class="btn block" onclick="saveNotice()">نشر الإعلان</button>`, {type:'form'});
+}
+function saveNotice(){
+  const title = $('#n_t').value.trim(), text = $('#n_x').value.trim(); if(!title) return toast('اكتب العنوان');
+  closeModal(); W(db.ref('notices').push({title, text, t:Date.now(), uid:me()})); act(`إعلان جديد من المشرف: ${title}`);
+  notify(activeIds(), `إعلان جديد من المشرف: ${title}`);
+}
+function delItem(path, id){ if(confirm('حذف؟')) W(db.ref(path + '/' + id).remove()); }
+
+function subMeetings(){
+  const list = Object.entries(S.meetings).map(([id, m]) => ({id, ...m})).sort((a, b) => a.when - b.when);
+  return backBtn('الاجتماعات') + (isSup() ? `<button class="btn block" style="margin:0 0 12px" onclick="openMeetForm()">${ic('plus', 18)}اجتماع جديد</button>` : '') +
+    (list.length ? list.map(m => `<div class="card"><div class="spread"><div><b>${esc(m.title)}</b><div class="muted">${fmtDT(m.when)}</div>${m.place ? `<div class="muted">${esc(m.place)}</div>` : ''}</div>
+      ${m.when < Date.now() ? '<span class="chip">انتهى</span>' : ''}${isSup() ? `<button class="btn sm danger" onclick="delItem('meetings','${m.id}')">${ic('trash', 15)}</button>` : ''}</div></div>`).join('') : '<div class="empty">ماكو اجتماعات</div>');
+}
+function openMeetForm(){
+  openModal(`<h2>اجتماع جديد</h2><div class="fld"><label>العنوان</label><input id="e_t" placeholder="مثال: مناقشة الفصل الثاني"></div>
+   <div class="fld"><label>الموعد</label><input id="e_w" type="datetime-local"></div><div class="fld"><label>المكان أو الرابط</label><input id="e_p"></div>
+   <button class="btn block" onclick="saveMeet()">حفظ الاجتماع</button>`, {type:'form'});
+}
+function saveMeet(){
+  const title = $('#e_t').value.trim(), w = $('#e_w').value; if(!title || !w) return toast('اكتب العنوان والموعد');
+  closeModal(); W(db.ref('meetings').push({title, when:new Date(w).getTime(), place:$('#e_p').value.trim(), uid:me()}));
+  act(`اجتماع جديد: ${title} · ${fmtDT(new Date(w).getTime())}`);
+  notify(activeIds(), `اجتماع جديد: ${title} · ${fmtDT(new Date(w).getTime())}`);
+}
+
+function subLinks(){
+  const list = Object.entries(S.links).map(([id, l]) => ({id, ...l})).sort((a, b) => b.t - a.t);
+  return backBtn('الملفات والروابط') + ((isSup() || S.settings.linksOpen !== false) && !isMuted() ? `<button class="btn block" style="margin:0 0 12px" onclick="openLinkForm()">${ic('plus', 18)}إضافة رابط</button>` : '<div class="muted" style="margin-bottom:10px">إضافة الروابط موقوفة حالياً.</div>') +
+    `<p class="muted">ارفع ملفاتك على Google Drive أو غيره وانشر رابطها هنا ليراها الفريق.</p>` +
+    (list.length ? list.map(l => `<div class="card"><div class="spread"><div class="grow"><b>${esc(l.title)}</b><div class="muted">أضافه ${esc(uname(l.uid))} · ${ago(l.t)}</div></div>
+      <a class="btn sm soft" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">فتح</a>${(isSup() || l.uid === me()) ? `<button class="btn sm danger" onclick="delItem('links','${l.id}')">${ic('trash', 15)}</button>` : ''}</div></div>`).join('') : '<div class="empty">ماكو روابط</div>');
+}
+function openLinkForm(){
+  openModal(`<h2>رابط جديد</h2><div class="fld"><label>الاسم</label><input id="l_t" placeholder="مثال: مسودة الفصل الأول"></div>
+   <div class="fld"><label>الرابط</label><input id="l_u" dir="ltr" placeholder="https://..."></div><button class="btn block" onclick="saveLink()">حفظ</button>`, {type:'form'});
+}
+function saveLink(){
+  if(!(isSup() || (S.settings.linksOpen !== false && !isMuted()))) return toast('إضافة الروابط موقوفة');
+  const title = $('#l_t').value.trim(); let url = $('#l_u').value.trim();
+  if(!title || !url) return toast('اكتب الاسم والرابط');
+  if(!/^https?:\/\//i.test(url)) url = 'https://' + url;
+  closeModal(); W(db.ref('links').push({title, url, uid:me(), t:Date.now()})); act(`${S.profile.name} أضاف رابطاً: ${title}`);
+}
+
+function subProfile(){
+  const p = S.profile;
+  return backBtn('حسابي') + `<div class="card"><div class="row">${av(me(), 64)}<div><b style="font-size:18px">${esc(p.name)}</b><div class="muted">كود: ${esc(p.code)} · ${p.role === 'sup' ? 'مشرف' : 'طالب'}</div></div></div>
+   <input type="file" accept="image/*" id="pf" style="display:none" onchange="pickPhoto(this)">
+   <div class="row wrap" style="margin-top:10px"><button class="btn sm soft" onclick="$('#pf').click()">${ic('user', 16)}${S.photos[me()] ? 'تغيير الصورة' : 'إضافة صورة'}</button>${S.photos[me()] ? `<button class="btn sm danger" onclick="removePhoto()">حذف الصورة</button>` : ''}</div></div>
+   <div class="card"><h3>تغيير الاسم</h3><div class="fld" style="margin-top:0"><input id="p_n" value="${esc(p.name)}"></div><button class="btn block" style="margin-top:10px" onclick="saveName()">حفظ الاسم</button></div>
+   <div class="card"><h3>تغيير كلمة المرور</h3>
+    <div class="fld" style="margin-top:0"><label>كلمة المرور الحالية</label><input id="p_o" type="password" dir="ltr" autocomplete="current-password"></div>
+    <div class="fld"><label>كلمة المرور الجديدة</label><input id="p_p" type="password" dir="ltr" autocomplete="new-password"></div>
+    <div class="err" id="perr"></div><button class="btn block" style="margin-top:6px" onclick="savePw()">تغيير كلمة المرور</button></div>
+   <div class="card"><div class="spread"><b>الوضع الليلي</b><button class="btn sm soft" onclick="toggleTheme()">تبديل</button></div></div>`;
+}
+function saveName(){
+  const n = $('#p_n').value.trim(); if(!n) return toast('اكتب الاسم');
+  W(db.ref('users/' + me() + '/name').set(n)); toast('تم تحديث الاسم');
+}
+async function savePw(){
+  const o = $('#p_o').value, n = $('#p_p').value, e = $('#perr');
+  if(!o) return e.textContent = 'اكتب كلمة المرور الحالية';
+  if(n.length < 6) return e.textContent = 'الجديدة: 6 أحرف على الأقل';
+  try{
+    await S.user.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(S.user.email, o));
+    await S.user.updatePassword(n);
+    $('#p_o').value = ''; $('#p_p').value = ''; e.textContent = ''; toast('تم تغيير كلمة المرور');
+  }catch(x){ e.textContent = authMsg(x); }
+}
+
+/* ---------------- التقرير ---------------- */
+function openReport(){
+  const all = taskArr().sort(sortTasks), st = stats(all);
+  let t = `تقرير ${APP_NAME} — ${UNI_NAME}\nالتاريخ: ${new Date().toLocaleDateString('ar-IQ')}\n`;
+  t += `نسبة الإنجاز: ${st.pct}% (${st.done} من ${st.total}) · متأخرة: ${st.late}\n\n— الأعضاء —\n`;
+  Object.entries(S.users).filter(([, u]) => u.role !== 'sup').forEach(([u, m]) => {
+    const s = stats(all.filter(x => assignees(x).includes(u))); t += `${m.name}: ${s.done}/${s.total} (${s.pct}%)\n`;
+  });
+  t += '\n— المهام —\n';
+  all.forEach(x => { t += `[${isLate(x) ? 'متأخرة' : STAT[x.status]}] ${x.title} — ${assignees(x).map(uname).join('، ') || 'غير مسندة'}${x.due ? ' — ' + fmtDate(x.due) : ''}\n`; });
+  openModal(`<h2>تقرير المشروع</h2><textarea id="rep" style="min-height:300px;width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--bg)" readonly>${esc(t)}</textarea>
+   <button class="btn block" onclick="copyRep()">${ic('file', 18)}نسخ التقرير</button>`, {type:'form'});
+}
+function copyRep(){
+  const el = $('#rep'); el.select();
+  try{ if(navigator.clipboard) navigator.clipboard.writeText(el.value); else document.execCommand('copy'); toast('تم النسخ'); }
+  catch(_){ document.execCommand('copy'); toast('تم النسخ'); }
+}
+
+function closeTask(id){
+  const t = S.tasks[id]; if(!isSup() || !t) return;
+  if(!confirm('إكمال المهمة وإعفاء المسؤولين منها؟')) return;
+  W(db.ref('tasks/' + id).update({status:'done', approved:true, closed:true, doneAt:Date.now(), doneBy:null}));
+  act(`المشرف أكمل المهمة: ${t.title}`);
+  notify([...assignees(t), ...Object.keys(t.contrib || {})], `المشرف أكمل مهمة «${t.title}» وأعفاكم من مسؤوليتها. شكراً لجهودكم`, {type:'task', id});
+}
+function exemptUser(id, u){
+  const t = S.tasks[id]; if(!isSup() || !t) return;
+  if(!confirm(`إعفاء ${uname(u)} من مسؤولية هذي المهمة؟`)) return;
+  W(db.ref('tasks/' + id).update({['assignees/' + u]:null, ['contrib/' + u]:true}));
+  act(`المشرف أعفى ${uname(u)} من مهمة: ${t.title}`);
+  notify([u], `المشرف أعفاك من مسؤولية مهمة «${t.title}». شكراً لمساهمتك`, {type:'task', id});
+}
+
+/* ---------------- الإشعارات والتنبيهات والمنشن ---------------- */
+const unreadN = () => Object.values(S.notifs).filter(n => !n.read).length;
+const activeIds = () => Object.keys(S.users).filter(u => S.users[u].active !== false);
+const supIds = () => activeIds().filter(u => S.users[u].role === 'sup');
+function notify(uids, text, ref){
+  [...new Set(uids)].filter(u => u && u !== me()).forEach(u => {
+    const n = {text, t:Date.now(), read:false, from:me()};
+    if(ref) n.ref = ref;
+    db.ref('notifs/' + u).push(n).catch(() => {});
+  });
+}
+function updateBell(){
+  const b = $('#bellb'); if(!b) return;
+  const n = unreadN(); b.textContent = n || ''; b.style.display = n ? 'grid' : 'none';
+}
+function notifsInner(){
+  const list = Object.entries(S.notifs).map(([id, n]) => ({id, ...n})).sort((a, b) => b.t - a.t);
+  return `<div class="spread"><h2>الإشعارات</h2><div class="row"><button class="btn sm soft" onclick="readAllN()">قراءة الكل</button><button class="btn sm danger" onclick="clearN()">مسح الكل</button></div></div>` +
+    (list.length ? list.map(n => `<div class="notif ${n.read ? '' : 'unread'}" onclick="openN('${n.id}')"><div class="grow"><div>${esc(n.text)}</div><div class="muted">${ago(n.t)}${n.from && S.users[n.from] ? ' · ' + esc(uname(n.from)) : ''}</div></div><button class="xbtn" aria-label="حذف" onclick="event.stopPropagation();delN('${n.id}')">${ic('x', 18)}</button></div>`).join('') : '<div class="empty">ماكو إشعارات</div>');
+}
+function openNotifs(){ openModal(notifsInner(), {type:'notifs'}); }
+function openN(id){
+  const n = S.notifs[id]; if(!n) return;
+  if(!n.read) db.ref('notifs/' + me() + '/' + id + '/read').set(true).catch(() => {});
+  const r = n.ref;
+  if(r && r.type === 'task' && S.tasks[r.id]) openTask(r.id);
+  else if(r && r.type === 'chat'){ closeModal(); go('chat'); }
+}
+function delN(id){ db.ref('notifs/' + me() + '/' + id).remove().catch(() => toast('تعذّر الحذف')); }
+function readAllN(){
+  const upd = {};
+  Object.entries(S.notifs).forEach(([id, n]) => { if(!n.read) upd[id + '/read'] = true; });
+  if(Object.keys(upd).length) db.ref('notifs/' + me()).update(upd).catch(() => {});
+}
+function clearN(){
+  if(!confirm('مسح كل الإشعارات؟')) return;
+  db.ref('notifs/' + me()).remove().catch(() => toast('تعذّر المسح'));
+}
+function delAct(id){ W(db.ref('activity/' + id).remove()); }
+function clearAct(){ if(confirm('مسح سجل النشاطات كله؟')) W(db.ref('activity').remove()); }
+
+const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function fmt(text){
+  const h = esc(text);
+  const names = Object.values(S.users).map(u => u.name).filter(Boolean).sort((a, b) => b.length - a.length);
+  if(!names.length) return h;
+  const re = new RegExp('@(' + names.map(n => escRe(esc(n))).join('|') + ')', 'g');
+  return h.replace(re, m => `<span class="mention">${m}</span>`);
+}
+function mentionsIn(text){
+  return Object.entries(S.users).filter(([, u]) => u.name && text.includes('@' + u.name)).map(([id]) => id);
+}
+function toggleMP(inputId, boxId){
+  const box = $('#' + boxId); if(!box) return;
+  if(box.style.display === 'flex'){ box.style.display = 'none'; return; }
+  box.innerHTML = activeIds().filter(u => u !== me()).map(u => `<button type="button" onclick="insertMention('${inputId}','${u}','${boxId}')">${av(u, 22)}${esc(uname(u))}</button>`).join('') || '<span class="muted">ماكو أعضاء</span>';
+  box.style.display = 'flex';
+}
+function insertMention(inputId, u, boxId){
+  const el = $('#' + inputId); if(!el) return;
+  el.value += (el.value && !/\s$/.test(el.value) ? ' ' : '') + '@' + uname(u) + ' ';
+  $('#' + boxId).style.display = 'none'; el.focus();
+}
+
+function openRemind(pre){
+  pre = pre || [];
+  const mem = activeIds().filter(u => u !== me());
+  openModal(`<h2>إرسال تنبيه</h2><p class="muted">يوصل إشعار للأشخاص اللي تختارهم.</p>
+   <div class="fld"><label>إلى</label><div class="pick" id="r_to">${mem.map(u => `<button type="button" data-u="${u}" class="${pre.includes(u) ? 'on' : ''}" onclick="this.classList.toggle('on')">${av(u, 22)}${esc(uname(u))}</button>`).join('')}</div></div>
+   <div class="fld"><label>الرسالة</label><textarea id="r_t" placeholder="مثال: لا تنسون موعد تسليم الفصل الثاني"></textarea></div>
+   <button class="btn block" onclick="sendRemind()">إرسال</button>`, {type:'form'});
+}
+function sendRemind(){
+  const to = [...document.querySelectorAll('#r_to button.on')].map(b => b.dataset.u), text = $('#r_t').value.trim();
+  if(!to.length) return toast('اختر شخصاً واحداً على الأقل');
+  if(!text) return toast('اكتب نص التنبيه');
+  notify(to, `تنبيه من ${S.profile.name}: ${text}`);
+  closeModal(); toast('تم إرسال التنبيه');
+}
+function remindTask(id){
+  const t = S.tasks[id], to = assignees(t).filter(u => u !== me());
+  if(!to.length) return toast('المهمة غير مسندة لأحد');
+  notify(to, `تذكير من ${S.profile.name}: مهمة «${t.title}» بانتظارك`, {type:'task', id});
+  toast('تم إرسال التذكير');
+}
+
+/* ---------------- الصورة الشخصية والتقدم والمفكرة ---------------- */
+function pickPhoto(inp){
+  const f = inp.files && inp.files[0]; if(!f) return;
+  const img = new Image(), url = URL.createObjectURL(f);
+  img.onload = () => {
+    const c = document.createElement('canvas'), n = 160, sq = Math.min(img.width, img.height);
+    c.width = c.height = n;
+    c.getContext('2d').drawImage(img, (img.width - sq) / 2, (img.height - sq) / 2, sq, sq, 0, 0, n, n);
+    URL.revokeObjectURL(url);
+    W(db.ref('photos/' + me()).set(c.toDataURL('image/jpeg', .75))); toast('تم تحديث الصورة');
+  };
+  img.onerror = () => toast('تعذّر قراءة الصورة');
+  img.src = url; inp.value = '';
+}
+function removePhoto(){ W(db.ref('photos/' + me()).remove()); }
+function setProgress(id, v){
+  const t = S.tasks[id]; if(!t || !canAct(t)) return;
+  W(db.ref('tasks/' + id + '/progress').set(+v));
+  if(+v === 100) toast('وصلت 100%، اضغط «تم» حتى تعرف الباقين');
+}
+
+function subNotes(){
+  const list = Object.entries(S.notes).map(([id, n]) => ({id, ...n})).sort((a, b) => ((a.d ? 1 : 0) - (b.d ? 1 : 0)) || (b.t - a.t));
+  return backBtn('مفكرتي') + `<p class="muted">ملاحظات ومهام شخصية، ما يشوفها غيرك.</p>
+   <div class="row" style="margin-bottom:10px"><div class="grow fld" style="margin:0"><input id="nin" placeholder="اكتب ملاحظة..." onkeydown="if(event.key==='Enter')addNote()"></div><button class="btn" onclick="addNote()" aria-label="إضافة">${ic('plus', 18)}</button></div>
+   <div class="card" style="padding:4px 14px">${list.length ? list.map(n => `<div class="note-row"><button class="box ${n.d ? 'on' : ''}" onclick="toggleNote('${n.id}')" aria-label="إنجاز">${n.d ? ic('check', 15) : ''}</button><div class="grow" style="${n.d ? 'text-decoration:line-through;color:var(--muted)' : ''};white-space:pre-wrap">${esc(n.text)}</div><button class="xbtn" onclick="delNote('${n.id}')" aria-label="حذف">${ic('x', 16)}</button></div>`).join('') : '<div class="empty">ماكو ملاحظات</div>'}</div>`;
+}
+function addNote(){
+  const el = $('#nin'), text = el.value.trim(); if(!text) return;
+  el.value = ''; W(db.ref('notes/' + me()).push({text, t:Date.now(), d:false}));
+}
+function toggleNote(id){ const n = S.notes[id]; if(n) W(db.ref('notes/' + me() + '/' + id + '/d').set(!n.d)); }
+function delNote(id){ W(db.ref('notes/' + me() + '/' + id).remove()); }
+
+/* ---------------- لوحة تحكم المشرف ---------------- */
+function subAdmin(){
+  const st = S.settings, open = st.appOpen !== false, chat = chatOpen();
+  return backBtn('لوحة التحكم') + `
+   <div class="card"><h3>معلومات المشروع</h3>
+    <div class="fld" style="margin-top:0"><label>عنوان البحث</label><input id="a_t" value="${esc(st.projectTitle || '')}"></div>
+    <div class="fld"><label>موعد التسليم النهائي</label><input id="a_d" type="date" value="${esc(st.deadline || '')}"></div>
+    <button class="btn block" onclick="saveProject()">حفظ</button></div>
+   <div class="card"><h3>إيقاف التطبيق</h3>
+    <p class="muted">${open ? 'التطبيق شغّال. إذا أوقفته الطلاب ما يقدرون يشوفون ولا يعدّلون شي، وأنت تظل تشتغل عادي.' : 'التطبيق متوقف حالياً عن الطلاب.'}</p>
+    <div class="fld" style="margin-top:0"><label>الرسالة اللي تظهر للطلاب</label><textarea id="a_m">${esc(st.stopMsg || 'التطبيق متوقف مؤقتاً للصيانة. نرجع قريباً.')}</textarea></div>
+    <button class="btn block ${open ? 'danger' : 'gold'}" onclick="toggleApp()">${open ? 'إيقاف التطبيق' : 'تشغيل التطبيق'}</button></div>
+   <div class="card"><h3>تحديث التطبيق</h3>
+    <p class="muted">بعد ما ترفع النسخة الجديدة على الموقع، اضغط الزر. يظهر للكل شريط «يوجد تحديث جديد» مع زر تحديث.</p>
+    <button class="btn block" onclick="pushUpdate()">إشعار الجميع بتحديث جديد</button></div>
+   <div class="card"><h3>الدردشة</h3><p class="muted">${chat ? 'مفتوحة للجميع.' : 'موقوفة عن الطلاب.'}</p>
+    <button class="btn block ${chat ? 'danger' : ''}" onclick="toggleChat()">${chat ? 'إيقاف الدردشة' : 'فتح الدردشة'}</button></div>
+   <div class="card"><h3>صلاحيات الطلاب</h3>
+    ${[['تعديل الطلاب لمهامهم', st.frozen !== true, 'frozen'], ['كتابة التعليقات', st.commentsOpen !== false, 'commentsOpen'], ['إضافة الروابط', st.linksOpen !== false, 'linksOpen']].map(([l, a, k]) => `<div class="spread" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${l} <span class="chip ${a ? 'ok' : 'late'}">${a ? 'مسموح' : 'موقوف'}</span></span><button class="btn sm ${a ? 'danger' : ''}" onclick="setPerm('${k}',${k === 'frozen' ? a : !a})">${a ? 'إيقاف' : 'السماح'}</button></div>`).join('')}
+    <p class="muted" style="margin-bottom:0">لكتم طالب معيّن أو قفل مهمة معيّنة: افتح صفحة الطالب من تبويب الفريق، أو افتح المهمة.</p></div>
+   <div class="card"><h3>أدوات</h3>
+    <button class="btn soft block" style="margin-top:0" onclick="addChapterTasks()">إنشاء مهام الفصول الجاهزة</button>
+    <button class="btn soft block" onclick="openReport()">تقرير المشروع</button>
+    <button class="btn soft block" onclick="exportData()">نسخة احتياطية (تصدير البيانات)</button>
+    <button class="btn danger block" onclick="clearChat()">مسح كل رسائل الدردشة</button>
+    <button class="btn danger block" onclick="clearDone()">حذف كل المهام المنجزة</button></div>`;
+}
+function saveProject(){
+  W(db.ref('settings').update({projectTitle:$('#a_t').value.trim(), deadline:$('#a_d').value || null}));
+  toast('تم الحفظ');
+}
+function toggleApp(){
+  const open = S.settings.appOpen !== false;
+  if(open && !confirm('إيقاف التطبيق للطلاب؟')) return;
+  const msg = ($('#a_m') && $('#a_m').value.trim()) || '';
+  W(db.ref('settings').update(open ? {appOpen:false, stopMsg:msg} : {appOpen:true}));
+  act(open ? 'المشرف أوقف التطبيق' : 'المشرف شغّل التطبيق');
+}
+function pushUpdate(){
+  W(db.ref('settings/updateId').set(Date.now().toString(36) + Math.random().toString(36).slice(2, 5)));
+  toast('تم إشعار الجميع بالتحديث');
+}
+function doUpdate(){ location.href = location.pathname + '?u=' + Date.now(); }
+function stoppedHTML(){
+  return `<div class="hero"><div class="hero-top">${logoHTML()}<h1>${APP_NAME}</h1><p>التطبيق متوقف مؤقتاً</p></div>
+   <div class="auth-card"><h2>رسالة من المشرف</h2><p style="white-space:pre-wrap">${esc(S.settings.stopMsg || 'التطبيق متوقف مؤقتاً. نرجع قريباً.')}</p>
+   <button class="btn block ghost" onclick="logout()">تسجيل الخروج</button></div></div>`;
+}
+function addChapterTasks(){
+  if(!confirm('إنشاء 9 مهام جاهزة للفصول؟ بعدها توزعها على الفريق.')) return;
+  const titles = ['كتابة المقدمة', 'مراجعة الأدبيات السابقة', 'تصميم المنهجية', 'جمع البيانات', 'تحليل البيانات وكتابة النتائج', 'كتابة المناقشة', 'كتابة الخاتمة والتوصيات', 'تنسيق المراجع', 'تحضير العرض التقديمي'];
+  const now = Date.now();
+  titles.forEach((t, i) => W(db.ref('tasks').push({title:t, desc:'', chapter:CHAPTERS[i], priority:'md', due:'', assignees:{}, status:'todo', created:now + i, by:me()})));
+  act('المشرف أنشأ مهام الفصول الجاهزة'); toast('تم إنشاء المهام، وزّعها على الفريق');
+}
+function exportData(){
+  const out = {exportedAt:new Date().toISOString(), users:S.users, tasks:S.tasks, comments:S.comments, notices:S.notices, meetings:S.meetings, links:S.links, settings:S.settings};
+  openModal(`<h2>نسخة احتياطية</h2><p class="muted">انسخ النص واحفظه بمكان آمن (ملاحظات أو Drive).</p>
+   <textarea id="rep" style="min-height:260px;width:100%;direction:ltr;text-align:left;border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--bg)" readonly>${esc(JSON.stringify(out, null, 1))}</textarea>
+   <button class="btn block" onclick="copyRep()">${ic('file', 18)}نسخ</button>`, {type:'form'});
+}
+function setRoleOf(u, role){
+  if(!confirm(role === 'sup' ? `ترقية ${uname(u)} إلى مشرف؟ يصير عنده كل الصلاحيات.` : `تخفيض ${uname(u)} إلى طالب؟`)) return;
+  W(db.ref('users/' + u + '/role').set(role));
+  act(role === 'sup' ? `المشرف رقّى ${uname(u)} إلى مشرف` : `المشرف خفّض ${uname(u)} إلى طالب`);
+}
+function deleteMember(u){
+  if(!confirm(`حذف ${uname(u)} نهائياً من الفريق؟ مهامه تبقى بدون اسم.`)) return;
+  const n = uname(u); closeModal();
+  W(db.ref('users/' + u).remove()); db.ref('photos/' + u).remove().catch(() => {});
+  act(`المشرف حذف العضو: ${n}`);
+}
+
+/* ---------------- صلاحيات إضافية للمشرف ---------------- */
+function setPerm(key, val){
+  W(db.ref('settings/' + key).set(val));
+  const names = {frozen:'تعديل الطلاب للمهام', commentsOpen:'التعليقات', linksOpen:'إضافة الروابط'};
+  const on = key === 'frozen' ? !val : val;
+  act(`المشرف ${on ? 'سمح' : 'أوقف'} ${names[key]}`);
+  toast('تم الحفظ');
+}
+function toggleMute(u){
+  const m = S.users[u]; if(!m) return;
+  W(db.ref('users/' + u + '/muted').set(!m.muted));
+  act(m.muted ? `المشرف رفع الكتم عن ${m.name}` : `المشرف كتم ${m.name}`);
+  notify([u], m.muted ? 'المشرف رفع الكتم عنك' : 'المشرف كتمك من الدردشة والتعليقات');
+}
+function openRename(u){
+  openModal(`<h2>تعديل الاسم</h2><div class="fld"><input id="rn" value="${esc(uname(u))}"></div><button class="btn block" onclick="saveRename('${u}')">حفظ</button>`, {type:'form'});
+}
+function saveRename(u){
+  const n = $('#rn').value.trim(); if(!n) return toast('اكتب الاسم');
+  W(db.ref('users/' + u + '/name').set(n)); closeModal();
+}
+function toggleLock(id){
+  const t = S.tasks[id]; if(!t) return;
+  W(db.ref('tasks/' + id + '/locked').set(!t.locked));
+  act(t.locked ? `المشرف فتح المهمة: ${t.title}` : `المشرف قفل المهمة: ${t.title}`);
+}
+function clearChat(){ if(confirm('مسح كل رسائل الدردشة؟')) W(db.ref('chat').remove()); }
+function clearDone(){
+  const ids = Object.entries(S.tasks).filter(([, t]) => t.status === 'done').map(([id]) => id);
+  if(!ids.length) return toast('ماكو مهام منجزة');
+  if(!confirm(`حذف ${ids.length} مهمة منجزة نهائياً؟`)) return;
+  ids.forEach(id => { W(db.ref('tasks/' + id).remove()); db.ref('comments/' + id).remove().catch(() => {}); });
+  act('المشرف حذف المهام المنجزة');
+}
+
+/* ---------------- تشغيل ---------------- */
+window.addEventListener('keydown', e => { if(e.key === 'Escape') closeModal(); });
+boot();
+</script>
+</body>
+</html>
